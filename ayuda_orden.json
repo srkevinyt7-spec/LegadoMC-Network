@@ -1,0 +1,47 @@
+[
+  {
+    "label": "Información",
+    "value": "informacion",
+    "description": "Comandos de información del servidor",
+    "commands": [
+      "/servidor <icono|banner> - Muestra el icono o banner del servidor",
+      "/servidorinfo - Muestra información detallada del servidor"
+    ]
+  },
+  {
+    "label": "Moderación",
+    "value": "moderacion",
+    "description": "Comandos para mantener el orden",
+    "commands": [
+      "/banear <usuario> [razon] - Banea a un usuario",
+      "/desbanear <usuario> - Quita el baneo",
+      "/expulsar <usuario> [razon] - Expulsa a un usuario",
+      "/silenciar <usuario> <minutos> [razon] - Silencia temporalmente",
+      "/desilenciar <usuario> - Quita el silencio",
+      "/limpiar [cantidad] [usuario] - Borra mensajes"
+    ]
+  },
+  {
+    "label": "Comunicación",
+    "value": "comunicacion",
+    "description": "Comandos para hablar por el bot",
+    "commands": [
+      "/decir <mensaje> - Repite un mensaje",
+      "/escribir <canal> <mensaje> - Escribe en otro canal",
+      "/difundir <mensaje> - Envía un mensaje directo a todos"
+    ]
+  },
+  {
+    "label": "Utilidad",
+    "value": "utilidad",
+    "description": "Comandos útiles",
+    "commands": [
+      "/ayuda - Muestra este menú",
+      "/bloquear - Bloquea el canal",
+      "/desbloquear - Desbloquea el canal",
+      "/advertir <usuario> [razon] - Añade una advertencia",
+      "/quitar_advertencia <usuario> - Quita una advertencia",
+      "/configurar_mensaje - Configura respuestas automáticas"
+    ]
+  }
+]

@@ -1,0 +1,3158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegadoMC Network — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg-main:#0a0a0a;--bg-sidebar:#050505;--card-bg:rgba(15,15,15,0.94);
+--gold:#d4af37;--gold-light:#f5d76e;--gold-dark:#b8860b;
+--gold-glow:rgba(212,175,55,0.35);--gold-glow-s:rgba(212,175,55,0.58);
+--text:#f0f0f0;--text-dim:#a0a0a5;--border:#1a1a1a;
+--green:#22c55e;--red:#ef4444;--blue:#5865F2;--orange:#f97316;
+--speed:0.7s;--ease:cubic-bezier(0.23,1,0.32,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg-main);color:var(--text);height:100vh;height:100dvh;overflow:hidden;display:flex;background-image:radial-gradient(circle at 12% 45%,rgba(212,175,55,.045) 0%,transparent 45%),radial-gradient(circle at 88% 28%,rgba(212,175,55,.035) 0%,transparent 55%)}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:linear-gradient(to bottom,var(--gold),var(--gold-dark));border-radius:10px;border:2px solid #0a0a0a}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;z-index:999;background:#0a0a0a;overflow-y:auto;display:none}
+#login-screen.active{display:block}
+.login-box{background:rgba(15,15,15,0.96);border:1px solid rgba(212,175,55,0.25);border-radius:28px;padding:60px 56px;text-align:center;max-width:480px;width:90%;box-shadow:0 40px 120px rgba(0,0,0,0.9),0 0 80px rgba(212,175,55,0.08)}
+.login-logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--gold);letter-spacing:5px;text-transform:uppercase;margin-bottom:10px;text-shadow:0 2px 20px var(--gold-glow)}
+.login-divider{width:80px;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px auto 32px;border-radius:2px}
+.login-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px}
+.login-sub{font-size:14px;color:var(--text-dim);line-height:1.7;margin-bottom:40px}
+.btn-discord{display:inline-flex;align-items:center;gap:14px;background:var(--blue);color:#fff;text-decoration:none;padding:18px 36px;border-radius:14px;font-weight:800;font-size:16px;letter-spacing:1px;transition:all .4s var(--ease);box-shadow:0 8px 30px rgba(88,101,242,0.4)}
+.btn-discord:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 16px 50px rgba(88,101,242,0.6);background:#4752c4}
+.btn-discord svg{width:26px;height:26px;fill:#fff;flex-shrink:0}
+.login-footer{margin-top:28px;font-size:12px;color:var(--text-dim);opacity:.6}
+
+/* HAMBURGER (mobile) */
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;background:rgba(10,10,10,0.92);border:1px solid rgba(212,175,55,0.35);border-radius:10px;padding:10px 12px;cursor:pointer;flex-direction:column;gap:5px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--gold);border-radius:2px;transition:all .3s}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:150;backdrop-filter:blur(2px)}
+
+/* ── SERVER SELECTION SCREEN ── */
+.server-select-screen{display:flex;flex-direction:column;flex:1;height:0;min-height:100%;background:var(--bg-main);overflow-y:auto}
+.ss-header{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid rgba(212,175,55,0.12);flex-shrink:0;background:var(--bg-sidebar);gap:16px}
+.ss-brand{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--gold);letter-spacing:4px;text-transform:uppercase;text-shadow:0 2px 12px var(--gold-glow);white-space:nowrap}
+.ss-user{display:flex;align-items:center;gap:10px}
+.user-avatar{width:36px;height:36px;border-radius:50%;border:2px solid rgba(212,175,55,0.4);object-fit:cover;flex-shrink:0}
+.user-info{min-width:0}
+.user-name{font-weight:800;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-tag{font-size:10px;color:var(--text-dim)}
+.btn-logout{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:var(--red);border-radius:7px;padding:5px 9px;font-size:10px;font-weight:700;cursor:pointer;transition:all .3s;text-decoration:none;flex-shrink:0}
+.btn-logout:hover{background:rgba(239,68,68,0.25)}
+
+.ss-body{flex:1;padding:40px;max-width:1100px;width:100%;margin:0 auto;box-sizing:border-box}
+.ss-section-title{font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;padding-left:2px}
+.ss-server-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:36px}
+.ss-server-card{background:rgba(14,14,14,0.95);border:1px solid rgba(212,175,55,0.1);border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .35s var(--ease);position:relative;overflow:hidden}
+.ss-server-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,175,55,0.05),transparent);opacity:0;transition:opacity .3s}
+.ss-server-card:hover{border-color:rgba(212,175,55,0.45);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.6),0 0 18px rgba(212,175,55,0.08)}
+.ss-server-card:hover::before{opacity:1}
+.ss-server-card:active{transform:translateY(-1px)}
+.ss-card-img{width:54px;height:54px;border-radius:14px;object-fit:cover;border:2px solid rgba(212,175,55,0.2);flex-shrink:0;transition:all .35s}
+.ss-server-card:hover .ss-card-img{border-color:var(--gold);transform:scale(1.06) rotate(2deg);box-shadow:0 0 18px var(--gold-glow)}
+.ss-card-info{flex:1;min-width:0}
+.ss-card-name{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.ss-card-meta{font-size:11px;color:var(--text-dim)}
+.ss-card-btn{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:800;border:none;cursor:pointer;transition:all .28s;flex-shrink:0;white-space:nowrap}
+.ss-card-btn.bot-active{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000}
+.ss-card-btn.bot-active:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(212,175,55,0.4)}
+.ss-card-btn.bot-add{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:var(--text-dim)}
+.ss-card-btn.bot-add:hover{border-color:rgba(212,175,55,0.4);color:var(--gold)}
+.ss-bot-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:-6px}
+.ss-bot-dot.active{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,0.7)}
+.ss-bot-dot.inactive{background:rgba(255,255,255,0.2)}
+.ss-footer{padding:16px 40px;border-top:1px solid rgba(212,175,55,0.1);display:flex;align-items:center;gap:14px;flex-shrink:0;background:var(--bg-sidebar)}
+.ss-stats{display:flex;gap:24px;margin-top:32px;padding-top:32px;border-top:1px solid rgba(212,175,55,0.08)}
+.ss-stat-item{text-align:center}
+.ss-stat-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold);display:block}
+.ss-stat-lbl{font-size:10px;font-weight:800;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase}
+
+/* ── SECTION NAV SIDEBAR (dashboard mode) ── */
+.sidebar{width:240px;min-width:240px;height:100vh;height:100dvh;background:var(--bg-sidebar);border-right:1px solid rgba(212,175,55,0.15);display:flex;flex-direction:column;z-index:160;overflow:hidden;flex-shrink:0}
+
+/* Mini server switcher */
+.dsw-wrapper{flex-shrink:0;position:relative}
+.dash-server-mini{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;transition:all .3s;border-bottom:1px solid rgba(212,175,55,0.1)}
+.dash-server-mini:hover{background:rgba(212,175,55,0.06)}
+.dsw-icon{width:36px;height:36px;border-radius:10px;object-fit:cover;border:2px solid rgba(212,175,55,0.3);flex-shrink:0}
+.dsw-info{flex:1;min-width:0}
+.dsw-name{font-weight:900;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsw-sub{font-size:10px;color:var(--gold);letter-spacing:.5px;margin-top:1px}
+.dsw-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--bg-sidebar);border:1px solid rgba(212,175,55,0.18);border-top:none;z-index:50;max-height:260px;overflow-y:auto}
+.dsw-dropdown-title{padding:8px 14px;font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);border-bottom:1px solid rgba(255,255,255,0.05)}
+.dsw-dropdown-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .2s}
+.dsw-dropdown-item:hover{background:rgba(212,175,55,0.08)}
+.dsw-dropdown-item img{width:28px;height:28px;border-radius:7px;object-fit:cover;border:1px solid rgba(212,175,55,0.2)}
+.dsw-dropdown-item-name{font-size:12px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsw-back-all{padding:10px 14px;font-size:11px;font-weight:700;color:var(--gold);cursor:pointer;border-top:1px solid rgba(212,175,55,0.1);text-align:center;transition:background .2s}
+.dsw-back-all:hover{background:rgba(212,175,55,0.08)}
+
+/* Section nav items */
+.dash-nav{flex:1;padding:8px 0;overflow-y:auto}
+.dash-nav-item{display:flex;align-items:center;gap:10px;padding:11px 18px;cursor:pointer;transition:all .28s;color:var(--text-dim);font-size:13px;font-weight:700;border-left:3px solid transparent;margin:1px 0}
+.dash-nav-item:hover{background:rgba(212,175,55,0.06);color:var(--text);border-left-color:rgba(212,175,55,0.3)}
+.dash-nav-item.active{background:linear-gradient(90deg,rgba(212,175,55,0.12),transparent);color:var(--gold);border-left-color:var(--gold);font-weight:900}
+.dash-nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+
+/* Sidebar footer */
+.sidebar-footer{padding:12px 16px;border-top:1px solid rgba(212,175,55,0.1);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.lang-switcher-container{flex:1}
+.lang-switcher{display:flex;align-items:center;gap:7px;background:rgba(212,175,55,0.06);padding:7px 12px;border-radius:10px;border:1px solid rgba(212,175,55,0.2);cursor:pointer;transition:all .4s}
+.lang-switcher:hover{background:rgba(212,175,55,0.12);border-color:var(--gold)}
+.lang-flag{font-size:16px}.lang-text{font-weight:700;font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase}
+
+/* MAIN */
+.main-content{flex:1;overflow-y:auto;display:none;scroll-behavior:smooth}
+.welcome-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;overflow-y:auto}
+h1,h2{font-family:'Playfair Display',serif;color:var(--gold);text-shadow:0 4px 25px var(--gold-glow)}
+h1{font-size:40px;letter-spacing:6px;margin-bottom:18px}h2{font-size:32px;letter-spacing:7px}
+.welcome-divider{width:140px;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px auto 10px;border-radius:2px}
+
+@keyframes fadeIn{0%{opacity:0;transform:translateY(36px);filter:blur(10px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes fadeInUp{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,0)}50%{box-shadow:0 0 28px 6px rgba(212,175,55,0.18)}}
+@keyframes shimmer{0%{left:-100%}100%{left:200%}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes spinGlow{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes counterUp{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 12px var(--gold-glow)}50%{text-shadow:0 0 32px rgba(212,175,55,0.7),0 0 60px rgba(212,175,55,0.3)}}
+
+.animate-panel{animation:fadeIn var(--speed) var(--ease) forwards}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;width:100%;max-width:560px;margin:28px auto 0}
+.stat-card{background:rgba(15,15,15,0.95);border:1px solid rgba(212,175,55,0.18);border-radius:20px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:default;position:relative;overflow:hidden;transition:all .5s var(--ease);animation:fadeInUp .6s var(--ease) both}
+.stat-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(212,175,55,0.09),transparent 65%);opacity:0;transition:opacity .5s}
+.stat-card::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.08),transparent);transition:left .7s var(--ease)}
+.stat-card:hover{border-color:rgba(212,175,55,0.5);transform:translateY(-6px);box-shadow:0 20px 55px rgba(0,0,0,0.7),0 0 40px rgba(212,175,55,0.15);animation:pulseGold 2.5s ease infinite}
+.stat-card:hover::before{opacity:1}
+.stat-card:hover::after{left:200%}
+.stat-card:nth-child(1){animation-delay:.05s}
+.stat-card:nth-child(2){animation-delay:.15s}
+.stat-card:nth-child(3){animation-delay:.25s}
+.stat-card:nth-child(4){animation-delay:.35s}
+.stat-icon{font-size:32px;animation:floatY 3.5s ease-in-out infinite}
+.stat-card:nth-child(2) .stat-icon{animation-delay:.5s}
+.stat-card:nth-child(3) .stat-icon{animation-delay:1s}
+.stat-card:nth-child(4) .stat-icon{animation-delay:1.5s}
+.stat-value{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;color:var(--gold);letter-spacing:2px;line-height:1;animation:glowPulse 3s ease-in-out infinite}
+.stat-label{font-size:10px;font-weight:800;color:var(--text-dim);letter-spacing:2.5px;text-transform:uppercase}
+.stat-card:nth-child(1){border-left:3px solid rgba(34,197,94,0.5)}
+.stat-card:nth-child(2){border-left:3px solid rgba(212,175,55,0.5)}
+.stat-card:nth-child(3){border-left:3px solid rgba(88,101,242,0.5)}
+.stat-card:nth-child(4){border-left:3px solid rgba(249,115,22,0.5)}
+.stat-card:nth-child(1) .stat-value{color:#22c55e}
+.stat-card:nth-child(2) .stat-value{color:var(--gold)}
+.stat-card:nth-child(3) .stat-value{color:#5865F2}
+.stat-card:nth-child(4) .stat-value{color:#f97316}
+
+/* BOT BADGE */
+.bot-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);border-radius:30px;padding:8px 18px;margin-bottom:6px}
+.bot-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulseGold 1.8s ease infinite;box-shadow:0 0 10px rgba(34,197,94,0.6)}
+.bot-badge-text{font-size:12px;font-weight:800;color:#22c55e;letter-spacing:1.5px;text-transform:uppercase}
+
+/* PANEL */
+.panel-inner{padding:40px 50px}
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:28px;flex-wrap:wrap}
+.panel-titles .panel-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold);letter-spacing:3px;text-shadow:0 3px 12px var(--gold-glow)}
+.panel-titles .panel-sub{font-size:13px;color:var(--text-dim);margin-top:5px}
+
+/* TABS */
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.15);border-radius:14px;padding:5px}
+.tab-btn{padding:10px 18px;border-radius:10px;border:none;background:transparent;color:var(--text-dim);font-weight:700;font-size:12px;cursor:pointer;transition:all .35s var(--ease);letter-spacing:.6px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tab-btn:hover{color:var(--text);background:rgba(212,175,55,0.08)}
+.tab-btn.active{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0f0f0f;box-shadow:0 4px 20px rgba(212,175,55,0.3)}
+.tab-section{display:none}.tab-section.active{display:block;animation:fadeInTab .3s var(--ease)}
+@keyframes fadeInTab{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes godModePulse{0%,100%{box-shadow:0 0 8px rgba(212,175,55,0.3),0 0 20px rgba(212,175,55,0.1)}50%{box-shadow:0 0 16px rgba(212,175,55,0.6),0 0 32px rgba(212,175,55,0.25)}}
+.jarvis-shell{display:flex;flex-direction:column;height:min(680px,calc(100dvh - 240px));min-height:460px;padding:0!important;margin-bottom:0;overflow:hidden}
+.jarvis-header{padding:18px 22px;border-bottom:1px solid rgba(212,175,55,0.15);display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap;background:linear-gradient(90deg,rgba(212,175,55,0.06),transparent)}
+.jarvis-messages{flex:1;min-height:0;overflow-y:auto;padding:22px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;scroll-behavior:smooth;background:radial-gradient(circle at 45% 100%,rgba(212,175,55,0.055),transparent 52%)}
+.jarvis-empty-state{flex:1;min-height:100%;display:grid;place-items:center;text-align:center;padding:22px}
+.jarvis-empty-card{width:min(100%,510px);padding:30px 28px;border:1px solid rgba(212,175,55,0.2);border-radius:22px;background:linear-gradient(145deg,rgba(212,175,55,0.1),rgba(10,10,10,0.35));box-shadow:0 20px 70px rgba(0,0,0,0.28),inset 0 1px 0 rgba(255,255,255,0.04)}
+.jarvis-empty-orb{width:64px;height:64px;margin:0 auto 16px;border-radius:22px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--gold),#7a5c00);box-shadow:0 10px 28px rgba(212,175,55,0.32)}
+.jarvis-empty-kicker{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:8px}
+.jarvis-empty-title{font-family:'Playfair Display',serif;color:var(--text);font-size:24px;font-weight:800;letter-spacing:.5px;margin-bottom:10px}
+.jarvis-empty-copy{max-width:390px;margin:0 auto;color:var(--text-dim);font-size:13px;line-height:1.7}
+.jarvis-suggestion-list{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:20px}
+.jarvis-suggestion{padding:7px 10px;border-radius:999px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.16);color:#d8d8d8;font:inherit;font-size:11px;line-height:1.35;cursor:pointer;transition:transform .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease)}
+.jarvis-suggestion:hover,.jarvis-suggestion:focus-visible{background:rgba(212,175,55,0.18);border-color:var(--gold);color:#fff;outline:none;transform:translateY(-2px)}
+.jarvis-suggestion:active{transform:translateY(0) scale(.98)}
+.jarvis-file-preview{display:none;padding:8px 20px;border-top:1px solid rgba(212,175,55,0.08);background:rgba(5,5,5,0.72);flex-shrink:0}
+.jarvis-composer{padding:12px 16px;border-top:1px solid rgba(212,175,55,0.16);display:flex;gap:10px;flex-shrink:0;background:rgba(5,5,5,0.88);align-items:flex-end}
+.jarvis-composer #ia-input{min-height:52px;height:52px;max-height:132px;resize:none;font-family:inherit;line-height:1.5;padding:14px 16px}
+.jarvis-composer #ia-attach-btn,.jarvis-composer #ia-send-btn{height:52px;align-items:center;justify-content:center}
+.jarvis-composer #ia-send-btn{min-width:96px}
+.ia-msg{display:flex;gap:10px;align-items:flex-start;animation:fadeUp .25s ease}
+.ia-msg-user{flex-direction:row-reverse}
+.ia-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.2)}
+.ia-msg-user .ia-avatar{background:rgba(212,175,55,0.2)}
+.ia-bubble{background:rgba(20,20,20,0.9);border:1px solid rgba(212,175,55,0.12);border-radius:14px;padding:12px 16px;font-size:13px;line-height:1.65;color:var(--text);max-width:82%;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.ia-msg-user .ia-bubble{background:rgba(212,175,55,0.08);border-color:rgba(212,175,55,0.25);text-align:right}
+.ia-bubble code{background:rgba(0,0,0,0.6);padding:1px 6px;border-radius:4px;font-family:monospace;font-size:12px;color:var(--gold)}
+.ia-bubble pre{background:rgba(0,0,0,0.7);border:1px solid rgba(212,175,55,0.15);border-radius:8px;padding:10px 14px;overflow-x:auto;margin:8px 0}
+.ia-bubble pre code{background:none;padding:0;color:#e8e8e8}
+.ia-typing{display:flex;gap:5px;align-items:center;padding:10px 14px}
+.ia-typing span{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:typing .8s infinite}
+.ia-typing span:nth-child(2){animation-delay:.2s}
+.ia-typing span:nth-child(3){animation-delay:.4s}
+.ia-tool-log{display:flex;flex-wrap:wrap;gap:6px;padding:4px 44px;margin-bottom:4px}
+.ia-tool-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.ia-tool-ok{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#4ade80}
+.ia-tool-err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171}
+@keyframes typing{0%,60%,100%{opacity:.2;transform:scale(1)}30%{opacity:1;transform:scale(1.3)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--card-bg);border-radius:20px;padding:36px;margin-bottom:32px;border:1px solid rgba(212,175,55,0.13);box-shadow:0 20px 60px rgba(0,0,0,0.65),inset 0 0 30px rgba(212,175,55,0.04);backdrop-filter:blur(10px);transition:all .5s var(--ease);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 25% 15%,rgba(212,175,55,0.07),transparent 65%);opacity:0;transition:opacity .6s;pointer-events:none}
+.card:hover::before{opacity:1}
+.card:hover{border-color:rgba(212,175,55,0.35);box-shadow:0 0 45px var(--gold-glow),0 25px 70px rgba(0,0,0,0.7)}
+.card-title{font-size:16px;font-weight:900;color:var(--gold);margin-bottom:28px;display:flex;align-items:center;gap:10px;letter-spacing:2px;text-transform:uppercase}
+
+label{display:block;margin-bottom:10px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+select,textarea,input[type="text"]{width:100%;background:#0d0d0d;border:1px solid rgba(212,175,55,0.22);border-radius:11px;color:var(--text);padding:14px 18px;font-size:14px;transition:all .4s;font-family:inherit}
+textarea{min-height:260px;font-family:'Consolas','Courier New',monospace;line-height:1.8;resize:vertical;transition:border-color .4s,box-shadow .4s}
+select:focus,textarea:focus,input:focus{border-color:var(--gold);box-shadow:0 0 22px var(--gold-glow),inset 0 0 12px rgba(212,175,55,0.08);background:#111;outline:none}
+.btn-save{background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%);color:#0f0f0f;border:none;padding:16px 24px;border-radius:11px;font-weight:900;font-size:14px;cursor:pointer;width:100%;text-transform:uppercase;letter-spacing:2.5px;box-shadow:0 8px 28px rgba(212,175,55,0.3);transition:all .5s var(--ease);position:relative;overflow:hidden}
+.btn-save::after{content:'';position:absolute;top:-60%;left:-120%;width:60%;height:220%;background:linear-gradient(transparent,rgba(255,255,255,0.35),transparent);transform:skewX(-30deg);transition:left .7s}
+.btn-save:hover::after{left:180%}
+.btn-save:hover{transform:translateY(-4px);box-shadow:0 18px 45px rgba(212,175,55,0.5)}
+.btn-save:active:not([disabled]):not(.loading){transform:scale(0.97) !important;box-shadow:0 3px 14px rgba(212,175,55,0.18) !important;transition:all .1s}
+.btn-save:disabled,.btn-save.loading{opacity:.72;cursor:wait !important;transform:none !important;pointer-events:none}
+.btn-save.loading::before{content:'';display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,0.22);border-top-color:#111;border-radius:50%;animation:btnSpin .65s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+.btn-create:active{transform:scale(0.97) !important;transition:all .1s}
+.variable-section{margin:20px 0 10px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.variable-badges{display:flex;flex-wrap:wrap;gap:8px}
+.variable-badge{background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.28);padding:7px 14px;border-radius:9px;color:var(--gold);cursor:pointer;transition:all .35s;font-weight:700;font-family:'Consolas',monospace;font-size:12px}
+.variable-badge:hover{background:var(--gold);color:#000;transform:translateY(-2px);box-shadow:0 6px 20px var(--gold-glow)}
+
+.moderation-message-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:22px;align-items:start}
+.moderation-message-editor textarea{min-height:190px}
+.moderation-preview-column{min-width:0}
+.moderation-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px;color:var(--text);font-size:13px}
+.moderation-preview-heading>span{font-size:9px;font-weight:900;letter-spacing:1px;color:#b5bac1;border:1px solid #4b4d52;border-radius:4px;padding:3px 5px}
+.discord-preview-surface{background:#313338;border-radius:8px;padding:16px;color:#dbdee1;min-height:160px}
+.discord-preview-message-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}
+.discord-preview-message-header>img{width:36px;height:36px;object-fit:cover;border-radius:50%;background:#202225;flex-shrink:0}
+.discord-preview-author{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.discord-preview-author strong{color:#f2f3f5;font-weight:700}
+.discord-preview-author time{font-size:12px;color:#949ba4}
+.discord-preview-bot-tag{font-size:9px;line-height:14px;font-weight:800;color:#fff;background:#5865f2;border-radius:3px;padding:0 4px}
+.discord-preview-embed{border-left:4px solid #d4af37;border-radius:4px;background:#2b2d31;padding:12px 14px;max-width:100%;overflow-wrap:anywhere}
+.discord-preview-description{font-size:14px;line-height:1.5;color:#dbdee1;white-space:pre-wrap;overflow-wrap:anywhere;min-height:21px}
+.discord-preview-description.is-placeholder{color:#8e9297;font-style:italic}
+.discord-preview-description pre{white-space:pre-wrap;background:#1e1f22;border-radius:4px;padding:8px;margin:8px 0;font-family:Consolas,monospace;font-size:12px}
+.discord-preview-description code{font-family:Consolas,monospace;background:#1e1f22;border-radius:3px;padding:1px 4px}
+.discord-preview-description blockquote{border-left:3px solid #4e5058;padding-left:10px;margin:5px 0;color:#b9bbbe}
+.discord-preview-link{color:#00a8fc;text-decoration:underline}
+.discord-preview-spoiler{background:#202225;color:transparent;border-radius:3px;box-shadow:0 0 0 2px #202225;cursor:default}
+.discord-preview-footer{display:flex;align-items:center;gap:7px;margin-top:10px;color:#b5bac1;font-size:12px;line-height:16px}
+.discord-preview-footer[hidden],.discord-preview-footer img[hidden]{display:none}
+.discord-preview-footer img{width:16px;height:16px;object-fit:cover;border-radius:50%}
+.moderation-preview-note{margin:9px 0 0;color:var(--text-dim);font-size:11px;line-height:1.5}
+@media(max-width:900px){.moderation-message-grid{grid-template-columns:1fr}}
+
+
+/* INVITE */
+.invite-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:50px 32px}
+.invite-icon{font-size:52px}
+
+/* ── ANTI-RAID UI ── */
+.ar-master-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px;border-left:5px solid rgba(239,68,68,0.4);transition:all .4s}
+.ar-master-card.ar-active{border-left-color:var(--green);background:rgba(34,197,94,0.04)}
+.ar-master-left{display:flex;align-items:center;gap:16px}
+.ar-shield-icon{font-size:40px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,0.08);border:2px solid rgba(239,68,68,0.2);border-radius:14px;transition:all .4s;flex-shrink:0}
+.ar-active .ar-shield-icon{background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.4);box-shadow:0 0 20px rgba(34,197,94,0.15)}
+.ar-master-title{font-weight:900;font-size:18px;color:var(--text);letter-spacing:.5px;margin-bottom:4px}
+.ar-master-sub{font-size:12px;color:var(--text-dim)}
+.ar-master-right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.ar-lockdown-badge{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-size:11px;font-weight:900;padding:6px 12px;border-radius:20px;animation:pulseGold 1.5s ease infinite;letter-spacing:.8px}
+.ar-toggle-switch{position:relative;display:inline-block;width:56px;height:30px;flex-shrink:0}
+.ar-toggle-switch input{opacity:0;width:0;height:0}
+.ar-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:30px;transition:.4s}
+.ar-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background:#888;border-radius:50%;transition:.4s}
+input:checked+.ar-slider{background:rgba(34,197,94,0.3);border-color:rgba(34,197,94,0.6)}
+input:checked+.ar-slider:before{transform:translateX(26px);background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,0.6)}
+.ar-protocols-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:6px}
+.ar-proto-card{background:rgba(34,197,94,0.04);border:1px solid rgba(34,197,94,0.15);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;transition:all .3s}
+.ar-proto-card:hover{border-color:rgba(34,197,94,0.35);background:rgba(34,197,94,0.08)}
+.ar-proto-icon{font-size:22px;margin-bottom:4px}
+.ar-proto-name{font-weight:900;font-size:12px;color:var(--text);letter-spacing:.5px;text-transform:uppercase}
+.ar-proto-desc{font-size:11px;color:var(--text-dim);line-height:1.5}
+.ar-check-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);cursor:pointer;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);transition:all .2s}
+.ar-check-row:hover{background:rgba(255,255,255,0.03);color:var(--text)}
+.ar-check-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold);cursor:pointer;flex-shrink:0}
+.invite-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--gold);letter-spacing:2px}
+.invite-desc{font-size:14px;color:var(--text-dim);max-width:380px;line-height:1.7}
+.btn-invite{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0f0f0f;text-decoration:none;padding:16px 32px;border-radius:12px;font-weight:900;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;transition:all .5s var(--ease);box-shadow:0 10px 35px rgba(212,175,55,0.35)}
+.btn-invite:hover{transform:translateY(-4px);box-shadow:0 18px 55px rgba(212,175,55,0.55)}
+
+/* ANNOUNCEMENTS */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.form-group{display:flex;flex-direction:column}
+.form-group-full{margin-bottom:20px}
+.time-hint{font-size:11px;color:var(--text-dim);margin-top:6px;letter-spacing:.3px}
+.btn-create{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0f0f0f;border:none;padding:15px 22px;border-radius:11px;font-weight:900;font-size:13px;cursor:pointer;text-transform:uppercase;letter-spacing:2px;box-shadow:0 8px 25px rgba(212,175,55,0.3);transition:all .4s var(--ease);width:100%}
+.btn-create:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(212,175,55,0.5)}
+.ad-list{display:flex;flex-direction:column;gap:14px}
+.ad-item{background:rgba(10,10,10,0.8);border:1px solid rgba(212,175,55,0.14);border-radius:14px;padding:18px 20px;transition:all .4s var(--ease);position:relative}
+.ad-item:hover{border-color:rgba(212,175,55,0.3);box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.ad-item.sent{border-color:rgba(34,197,94,0.25);opacity:.75}
+.ad-item-top{display:flex;align-items:flex-start;gap:14px}
+.ad-status{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ad-status.pending{background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.25)}
+.ad-status.sent{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.25)}
+.ad-info{flex:1;min-width:0}
+.ad-msg{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:6px;white-space:pre-wrap;word-break:break-word;max-height:60px;overflow:hidden;text-overflow:ellipsis}
+.ad-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ad-meta span{font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:4px}
+.ad-countdown{color:var(--gold) !important;font-weight:700}
+.ad-sent-tag{color:var(--green) !important;font-weight:700}
+.ad-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn-ad{border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:800;cursor:pointer;transition:all .3s;letter-spacing:.5px;text-transform:uppercase}
+.btn-ad-edit{background:rgba(212,175,55,0.12);color:var(--gold);border:1px solid rgba(212,175,55,0.25)}
+.btn-ad-edit:hover{background:rgba(212,175,55,0.25)}
+.btn-ad-send{background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.25)}
+.btn-ad-send:hover{background:rgba(34,197,94,0.25)}
+.btn-ad-del{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.22)}
+.btn-ad-del:hover{background:rgba(239,68,68,0.22)}
+.ad-edit-area{display:none;margin-top:14px;border-top:1px solid rgba(212,175,55,0.1);padding-top:14px}
+.ad-edit-area textarea{min-height:90px;font-size:13px;margin-bottom:10px}
+.btn-save-edit{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0f0f0f;border:none;padding:9px 18px;border-radius:8px;font-weight:900;font-size:12px;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all .3s}
+.btn-save-edit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,175,55,0.4)}
+.ad-empty{text-align:center;padding:40px 20px;color:var(--text-dim);font-size:14px;line-height:1.8}
+.ad-empty-icon{font-size:36px;margin-bottom:12px}
+
+/* TOGGLE SWITCH (re-usar en formularios) */
+.am-switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+.am-switch input{opacity:0;width:0;height:0}
+.am-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.1);border-radius:24px;transition:.3s;border:1px solid rgba(255,255,255,0.12)}
+.am-slider::before{content:'';position:absolute;height:18px;width:18px;left:2px;bottom:2px;background:#888;border-radius:50%;transition:.3s}
+input:checked+.am-slider{background:rgba(212,175,55,0.35);border-color:var(--gold)}
+input:checked+.am-slider::before{transform:translateX(20px);background:var(--gold)}
+
+
+/* TOAST */
+.toast{position:fixed;bottom:36px;right:36px;padding:16px 36px;border-radius:14px;background:rgba(10,10,10,0.97);border:1px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,0.95),0 0 35px var(--gold-glow);color:var(--gold);font-weight:900;letter-spacing:.7px;display:none;z-index:9999}
+@keyframes toastIn{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(10px) scale(.95)}}
+@keyframes slideUp{from{transform:translateY(100px);opacity:0}to{transform:translateY(0);opacity:1}}
+.toast.error{border-color:var(--red);color:var(--red);box-shadow:0 20px 60px rgba(0,0,0,0.95),0 0 35px rgba(239,68,68,0.3)}
+.toast.success{border-color:var(--green);color:var(--green);box-shadow:0 20px 60px rgba(0,0,0,0.95),0 0 35px rgba(34,197,94,0.3)}
+.toast.warn{border-color:var(--orange);color:var(--orange);box-shadow:0 20px 60px rgba(0,0,0,0.95),0 0 35px rgba(249,115,22,0.3)}
+
+/* ═══════════════════ LANDING PAGE ═══════════════════ */
+.landing{flex:1;overflow-y:auto;padding:0;background:radial-gradient(ellipse at top,rgba(212,175,55,0.06),transparent 60%),linear-gradient(180deg,#0a0a0a 0%,#0f0f0f 100%)}
+.landing-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid rgba(212,175,55,0.12);background:rgba(10,10,10,0.85);backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
+.landing-nav-brand{display:flex;align-items:center;gap:12px;font-family:'Playfair Display',serif;font-weight:900;color:var(--gold);font-size:16px;letter-spacing:2px}
+.landing-nav-brand-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#000;box-shadow:0 4px 18px var(--gold-glow)}
+.landing-nav-links{display:flex;align-items:center;gap:28px}
+.landing-nav-links a{color:var(--text-dim);text-decoration:none;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;transition:color .3s;cursor:pointer}
+.landing-nav-links a:hover{color:var(--gold)}
+.landing-nav-cta{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;padding:11px 22px;border-radius:10px;font-weight:900;font-size:11px;letter-spacing:2px;text-decoration:none;text-transform:uppercase;box-shadow:0 4px 20px rgba(212,175,55,0.35);transition:transform .3s, box-shadow .3s}
+.landing-nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(212,175,55,0.55)}
+
+.landing-hero{padding:80px 40px 60px;text-align:center;position:relative}
+.landing-hero-prompt{font-family:'Consolas','Courier New',monospace;color:var(--gold);font-size:32px;font-weight:900;display:inline-block;margin-bottom:20px;animation:promptBlink 1.4s steps(2) infinite}
+@keyframes promptBlink{0%,49%{opacity:1}50%,100%{opacity:.4}}
+
+/* MINECRAFT BLOCK BREAKING — LOGO REVEAL */
+.mc-stage{position:relative;width:100%;max-width:560px;height:280px;margin:0 auto 26px;display:flex;align-items:center;justify-content:center}
+.mc-logo{position:relative;width:200px;height:200px;border-radius:50%;overflow:hidden;border:4px solid var(--gold);box-shadow:0 0 40px var(--gold-glow),0 0 80px rgba(212,175,55,.3),inset 0 0 30px rgba(0,0,0,.5);opacity:0;transform:scale(.3);animation:logoReveal .9s cubic-bezier(.34,1.56,.64,1) 1.9s forwards;z-index:5}
+.mc-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.mc-logo::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,transparent,var(--gold),transparent,var(--gold),transparent);animation:logoSpin 6s linear infinite;opacity:.6;z-index:-1;filter:blur(4px)}
+@keyframes logoReveal{
+  0%{opacity:0;transform:scale(.3) rotate(-180deg);filter:brightness(2) blur(8px)}
+  60%{opacity:1;transform:scale(1.15) rotate(10deg);filter:brightness(1.4) blur(0)}
+  100%{opacity:1;transform:scale(1) rotate(0);filter:brightness(1) blur(0)}
+}
+@keyframes logoSpin{to{transform:rotate(360deg)}}
+.mc-blocks-ring{position:absolute;inset:0;pointer-events:none}
+.mc-block-wrap{position:absolute;width:64px;height:64px;top:50%;left:50%;margin:-32px 0 0 -32px}
+.mc-block-wrap .mc-block{position:absolute;inset:0;background-image:url('/static/cobblestone.png');background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 4px 12px rgba(0,0,0,.6);animation:mcCrack 1.6s steps(10) forwards,mcShatter .45s ease-out 1.6s forwards;transform-origin:center center}
+.mc-block-wrap:nth-child(odd) .mc-block{background-image:url('/static/mossy_cobblestone.png')}
+.mc-block-wrap:nth-child(3n) .mc-block{background-image:url('/static/stone.png')}
+.mc-block-wrap:nth-child(5n) .mc-block{background-image:url('/static/deepslate.png')}
+/* Cracks pixelados estilo Minecraft */
+.mc-block-wrap .mc-block::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><g fill='%23000' fill-opacity='0.85'><rect x='8' y='1' width='1' height='1'/><rect x='7' y='2' width='1' height='1'/><rect x='8' y='3' width='1' height='1'/><rect x='9' y='3' width='1' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='7' y='5' width='1' height='1'/><rect x='10' y='5' width='1' height='1'/><rect x='3' y='6' width='1' height='1'/><rect x='4' y='6' width='1' height='1'/><rect x='5' y='7' width='1' height='1'/><rect x='8' y='7' width='1' height='1'/><rect x='11' y='7' width='1' height='1'/><rect x='12' y='7' width='1' height='1'/><rect x='2' y='8' width='1' height='1'/><rect x='6' y='8' width='1' height='1'/><rect x='9' y='8' width='1' height='1'/><rect x='13' y='8' width='1' height='1'/><rect x='5' y='9' width='1' height='1'/><rect x='8' y='9' width='1' height='1'/><rect x='10' y='10' width='1' height='1'/><rect x='4' y='10' width='1' height='1'/><rect x='6' y='11' width='1' height='1'/><rect x='9' y='11' width='1' height='1'/><rect x='3' y='12' width='1' height='1'/><rect x='7' y='12' width='1' height='1'/><rect x='11' y='12' width='1' height='1'/><rect x='8' y='13' width='1' height='1'/><rect x='5' y='14' width='1' height='1'/></g></svg>");
+  background-size:100% 100%;image-rendering:pixelated;opacity:0;animation:mcCrackFade 1.6s steps(10) forwards}
+@keyframes mcCrack{0%{filter:brightness(1)}100%{filter:brightness(.55)}}
+@keyframes mcCrackFade{0%{opacity:0}10%{opacity:.15}30%{opacity:.4}50%{opacity:.65}70%{opacity:.85}100%{opacity:1}}
+@keyframes mcShatter{
+  0%{transform:scale(1) translate(0,0);opacity:1;filter:brightness(.55)}
+  30%{transform:scale(1.15) translate(0,0);opacity:.9;filter:brightness(1.5)}
+  100%{transform:scale(1.7) translate(var(--tx,0),var(--ty,0));opacity:0;filter:brightness(.4) blur(4px)}
+}
+/* Partículas de polvo gris (sin generar desde 0 — usan textura cobblestone reescalada) */
+.mc-block-wrap .mc-particles{position:absolute;inset:0;pointer-events:none;opacity:0;animation:mcParticles .8s ease-out 1.6s forwards}
+.mc-block-wrap .mc-particles span{position:absolute;width:8px;height:8px;background-image:url('/static/cobblestone.png');background-size:200% 200%;image-rendering:pixelated;border:1px solid rgba(0,0,0,.5)}
+.mc-block-wrap .mc-particles span:nth-child(1){top:20%;left:25%;background-position:0 0;animation:p1 .8s ease-out 1.6s forwards}
+.mc-block-wrap .mc-particles span:nth-child(2){top:30%;left:70%;background-position:100% 0;animation:p2 .8s ease-out 1.6s forwards}
+.mc-block-wrap .mc-particles span:nth-child(3){top:65%;left:30%;background-position:0 100%;animation:p3 .8s ease-out 1.6s forwards}
+.mc-block-wrap .mc-particles span:nth-child(4){top:55%;left:75%;background-position:100% 100%;animation:p4 .8s ease-out 1.6s forwards}
+.mc-block-wrap .mc-particles span:nth-child(5){top:75%;left:20%;background-position:50% 50%;animation:p5 .8s ease-out 1.6s forwards}
+.mc-block-wrap .mc-particles span:nth-child(6){top:40%;left:50%;background-position:25% 75%;animation:p6 .8s ease-out 1.6s forwards}
+@keyframes mcParticles{0%{opacity:1}100%{opacity:0}}
+@keyframes p1{to{transform:translate(-30px,-35px) scale(.3) rotate(-180deg)}}
+@keyframes p2{to{transform:translate(35px,-40px) scale(.2) rotate(180deg)}}
+@keyframes p3{to{transform:translate(-35px,35px) scale(.4) rotate(-90deg)}}
+@keyframes p4{to{transform:translate(40px,30px) scale(.3) rotate(135deg)}}
+@keyframes p5{to{transform:translate(-25px,45px) scale(.2) rotate(-200deg)}}
+@keyframes p6{to{transform:translate(0,-50px) scale(.3) rotate(90deg)}}
+/* Nombre del bot bajo el logo */
+.mc-name{margin-top:18px;font-family:'Playfair Display',serif;font-size:34px;font-weight:900;letter-spacing:6px;text-transform:uppercase;background:linear-gradient(135deg,var(--gold) 0%,#fff8dc 50%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:0 0 30px var(--gold-glow);opacity:0;animation:nameSlide .8s var(--ease) 2.4s forwards;text-align:center}
+@keyframes nameSlide{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  .mc-stage{height:220px;max-width:340px}
+  .mc-logo{width:140px;height:140px}
+  .mc-block-wrap{width:44px;height:44px;margin:-22px 0 0 -22px}
+  .mc-name{font-size:22px;letter-spacing:3px}
+}
+.mc-letter{display:none}
+/* Bloque de piedra - cuadrado, sin rotaciones */
+.mc-letter .mc-block{position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,#7a7a7a 0%,#6a6a6a 25%,#4a4a4a 75%,#363636 100%);
+  border-top:3px solid #8a8a8a;
+  border-left:3px solid #6a6a6a;
+  border-right:3px solid #2a2a2a;
+  border-bottom:3px solid #1a1a1a;
+  box-shadow:0 4px 12px rgba(0,0,0,0.6),inset 0 0 20px rgba(0,0,0,0.3);
+  animation:mcCrack 1.6s steps(10) forwards, mcShatter .4s ease-out 1.6s forwards;
+  transform-origin:center center}
+/* Textura granulada de piedra */
+.mc-letter .mc-block::before{content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(circle at 18% 22%,rgba(255,255,255,0.10) 1px,transparent 2px),
+    radial-gradient(circle at 75% 45%,rgba(0,0,0,0.30) 1.5px,transparent 2px),
+    radial-gradient(circle at 35% 75%,rgba(0,0,0,0.25) 1.2px,transparent 2px),
+    radial-gradient(circle at 85% 80%,rgba(255,255,255,0.07) 1px,transparent 2px),
+    radial-gradient(circle at 55% 35%,rgba(0,0,0,0.22) 1.3px,transparent 2px),
+    radial-gradient(circle at 22% 60%,rgba(255,255,255,0.05) 1px,transparent 2px);
+  background-size:100% 100%;opacity:.85;pointer-events:none}
+/* Cracks tipo Minecraft - SVG inline en data URL */
+.mc-letter .mc-block::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-opacity='0.85'><path d='M32 8 L30 18 L34 22 L28 30 L34 38 L26 46 L32 56'/><path d='M8 30 L18 28 L24 34 L32 30'/><path d='M56 34 L46 32 L40 38 L34 34'/><path d='M14 50 L22 44 L30 48'/><path d='M50 14 L42 22 L36 18'/><path d='M44 50 L38 44 L32 48'/><path d='M20 12 L26 20 L22 26'/></g></svg>");
+  background-size:100% 100%;background-repeat:no-repeat;opacity:0;
+  animation:mcCrackFade 1.6s steps(10) forwards;mix-blend-mode:multiply}
+@keyframes mcCrack{0%{filter:brightness(1)}100%{filter:brightness(.65)}}
+@keyframes mcCrackFade{0%{opacity:0}10%{opacity:.1}30%{opacity:.3}50%{opacity:.55}70%{opacity:.75}100%{opacity:1}}
+/* Rotura: explosión radial sin rotación lateral */
+@keyframes mcShatter{
+  0%{transform:scale(1);opacity:1;filter:brightness(.65)}
+  30%{transform:scale(1.2);opacity:.9;filter:brightness(1.4)}
+  100%{transform:scale(1.6);opacity:0;filter:brightness(.4) blur(3px)}
+}
+/* Letra dorada revelada */
+.mc-letter .mc-char{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:var(--gold);text-shadow:0 0 18px var(--gold-glow),0 0 35px rgba(212,175,55,0.5);opacity:0;transform:scale(.5);animation:mcReveal .55s cubic-bezier(.34,1.56,.64,1) 1.95s forwards}
+@keyframes mcReveal{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+
+/* Partículas de polvo al romperse */
+.mc-letter .mc-particles{position:absolute;inset:0;pointer-events:none;opacity:0;animation:mcParticles .7s ease-out 1.6s forwards}
+.mc-letter .mc-particles span{position:absolute;width:5px;height:5px;background:#5a5a5a;border-radius:1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.mc-letter .mc-particles span:nth-child(1){top:10%;left:20%;animation:p1 .7s ease-out 1.6s forwards}
+.mc-letter .mc-particles span:nth-child(2){top:25%;left:75%;animation:p2 .7s ease-out 1.6s forwards}
+.mc-letter .mc-particles span:nth-child(3){top:65%;left:30%;animation:p3 .7s ease-out 1.6s forwards}
+.mc-letter .mc-particles span:nth-child(4){top:55%;left:80%;animation:p4 .7s ease-out 1.6s forwards}
+.mc-letter .mc-particles span:nth-child(5){top:80%;left:15%;animation:p5 .7s ease-out 1.6s forwards}
+.mc-letter .mc-particles span:nth-child(6){top:40%;left:50%;animation:p6 .7s ease-out 1.6s forwards}
+@keyframes mcParticles{0%{opacity:1}100%{opacity:0}}
+@keyframes p1{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-25px,-30px) scale(.3)}}
+@keyframes p2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(28px,-35px) scale(.2)}}
+@keyframes p3{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-30px,30px) scale(.4)}}
+@keyframes p4{0%{transform:translate(0,0) scale(1)}100%{transform:translate(35px,28px) scale(.3)}}
+@keyframes p5{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-20px,40px) scale(.2)}}
+@keyframes p6{0%{transform:translate(0,0) scale(1)}100%{transform:translate(0,-45px) scale(.3)}}
+
+.mc-letter:nth-child(1) .mc-block,.mc-letter:nth-child(1) .mc-block::after,.mc-letter:nth-child(1) .mc-particles{animation-delay:0s,1.6s,1.6s}.mc-letter:nth-child(1) .mc-char{animation-delay:1.95s}
+.mc-letter:nth-child(2) .mc-block,.mc-letter:nth-child(2) .mc-block::after,.mc-letter:nth-child(2) .mc-particles{animation-delay:.08s,1.68s,1.68s}.mc-letter:nth-child(2) .mc-char{animation-delay:2.03s}
+.mc-letter:nth-child(3) .mc-block,.mc-letter:nth-child(3) .mc-block::after,.mc-letter:nth-child(3) .mc-particles{animation-delay:.16s,1.76s,1.76s}.mc-letter:nth-child(3) .mc-char{animation-delay:2.11s}
+.mc-letter:nth-child(4) .mc-block,.mc-letter:nth-child(4) .mc-block::after,.mc-letter:nth-child(4) .mc-particles{animation-delay:.24s,1.84s,1.84s}.mc-letter:nth-child(4) .mc-char{animation-delay:2.19s}
+.mc-letter:nth-child(5) .mc-block,.mc-letter:nth-child(5) .mc-block::after,.mc-letter:nth-child(5) .mc-particles{animation-delay:.32s,1.92s,1.92s}.mc-letter:nth-child(5) .mc-char{animation-delay:2.27s}
+.mc-letter:nth-child(6) .mc-block,.mc-letter:nth-child(6) .mc-block::after,.mc-letter:nth-child(6) .mc-particles{animation-delay:.40s,2.00s,2.00s}.mc-letter:nth-child(6) .mc-char{animation-delay:2.35s}
+.mc-letter:nth-child(7) .mc-block,.mc-letter:nth-child(7) .mc-block::after,.mc-letter:nth-child(7) .mc-particles{animation-delay:.48s,2.08s,2.08s}.mc-letter:nth-child(7) .mc-char{animation-delay:2.43s}
+.mc-letter:nth-child(8) .mc-block,.mc-letter:nth-child(8) .mc-block::after,.mc-letter:nth-child(8) .mc-particles{animation-delay:.56s,2.16s,2.16s}.mc-letter:nth-child(8) .mc-char{animation-delay:2.51s}
+.mc-letter:nth-child(9) .mc-block,.mc-letter:nth-child(9) .mc-block::after,.mc-letter:nth-child(9) .mc-particles{animation-delay:.64s,2.24s,2.24s}.mc-letter:nth-child(9) .mc-char{animation-delay:2.59s}
+.mc-letter:nth-child(10) .mc-block,.mc-letter:nth-child(10) .mc-block::after,.mc-letter:nth-child(10) .mc-particles{animation-delay:.72s,2.32s,2.32s}.mc-letter:nth-child(10) .mc-char{animation-delay:2.67s}
+.mc-letter:nth-child(n+11) .mc-block,.mc-letter:nth-child(n+11) .mc-block::after,.mc-letter:nth-child(n+11) .mc-particles{animation-delay:.80s,2.40s,2.40s}.mc-letter:nth-child(n+11) .mc-char{animation-delay:2.75s}
+
+.mc-letter.mc-space{width:18px;height:64px;background:transparent;animation:none}
+.mc-letter.mc-space .mc-block,.mc-letter.mc-space .mc-particles,.mc-letter.mc-space .mc-char{display:none}
+@media(max-width:600px){
+  .mc-letter{width:38px;height:38px}
+  .mc-letter .mc-char{font-size:26px}
+  .mc-letter.mc-space{width:12px;height:38px}
+  .landing-hero-prompt{font-size:24px}
+}
+
+.landing-hero-sub{font-size:15px;color:var(--text-dim);max-width:620px;margin:0 auto 36px;line-height:1.7}
+.landing-hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.landing-cta{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:11px;font-weight:900;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:all .4s var(--ease);border:none;font-family:inherit}
+.landing-cta-primary{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;box-shadow:0 8px 30px rgba(212,175,55,0.4)}
+.landing-cta-primary:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(212,175,55,0.6)}
+.landing-cta-secondary{background:transparent;color:var(--gold);border:2px solid rgba(212,175,55,0.4)}
+.landing-cta-secondary:hover{background:rgba(212,175,55,0.08);border-color:var(--gold);transform:translateY(-3px)}
+
+.landing-section{padding:60px 40px;max-width:1200px;margin:0 auto}
+.landing-section-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:28px;text-align:center;letter-spacing:5px;margin-bottom:8px}
+.landing-section-title::before{content:'[ '}.landing-section-title::after{content:' ]'}
+.landing-section-sub{text-align:center;color:var(--text-dim);font-size:13px;margin-bottom:40px}
+
+.landing-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:0 40px;max-width:1100px;margin:0 auto}
+@media(max-width:768px){.landing-stats{grid-template-columns:repeat(2,1fr)}}
+.landing-stat{background:rgba(15,15,15,0.85);border:1px solid rgba(212,175,55,0.15);border-radius:18px;padding:30px 22px;text-align:center;transition:all .4s var(--ease)}
+.landing-stat:hover{border-color:rgba(212,175,55,0.45);transform:translateY(-4px);box-shadow:0 14px 40px rgba(212,175,55,0.15)}
+.landing-stat-icon{font-size:32px;margin-bottom:14px;display:inline-block;animation:floatY 3.5s ease-in-out infinite}
+.landing-stat-value{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.landing-stat-label{font-size:10px;font-weight:800;color:var(--text-dim);letter-spacing:2.2px;text-transform:uppercase}
+
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+@media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.feat-grid{grid-template-columns:1fr}}
+.feat-card{background:rgba(15,15,15,0.85);border:1px solid rgba(212,175,55,0.13);border-radius:16px;padding:26px;transition:all .4s var(--ease);position:relative;overflow:hidden}
+.feat-card:hover{border-color:rgba(212,175,55,0.4);transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,0.6)}
+.feat-card-icon{width:48px;height:48px;background:linear-gradient(135deg,rgba(212,175,55,0.2),rgba(212,175,55,0.05));border:1px solid rgba(212,175,55,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+.feat-card-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:16px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+.feat-card-desc{font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:14px}
+.feat-card-list{list-style:none;padding:0;margin:0}
+.feat-card-list li{font-size:12px;color:var(--text-dim);padding:5px 0;display:flex;align-items:center;gap:8px}
+.feat-card-list li::before{content:'▸';color:var(--gold);font-weight:900}
+
+.landing-final{text-align:center;padding:60px 40px;background:rgba(10,10,10,0.6);border-top:1px solid rgba(212,175,55,0.12);border-bottom:1px solid rgba(212,175,55,0.12)}
+.landing-final h2{font-size:26px;letter-spacing:4px;margin-bottom:14px}
+.landing-final p{font-size:14px;color:var(--text-dim);margin-bottom:26px}
+.landing-final-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+.landing-footer{padding:50px 40px 30px;background:rgba(8,8,8,0.95)}
+.landing-footer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;max-width:1100px;margin:0 auto}
+@media(max-width:768px){.landing-footer-grid{grid-template-columns:1fr 1fr}}
+.landing-footer-col h4{font-family:'Playfair Display',serif;color:var(--gold);font-size:13px;font-weight:900;letter-spacing:2.5px;margin-bottom:14px;text-transform:uppercase}
+.landing-footer-col a, .landing-footer-col p{display:block;color:var(--text-dim);text-decoration:none;font-size:12px;line-height:1.9;cursor:pointer;transition:color .3s}
+.landing-footer-col a:hover{color:var(--gold)}
+.landing-footer-bottom{max-width:1100px;margin:36px auto 0;padding-top:20px;border-top:1px solid rgba(212,175,55,0.1);text-align:center}
+.landing-footer-bottom p{color:var(--text-dim);font-size:11px;letter-spacing:1px;margin-bottom:14px}
+.landing-footer-bottom-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.landing-footer-bottom-links button{background:rgba(15,15,15,0.85);border:1px solid rgba(212,175,55,0.15);color:var(--text-dim);padding:8px 16px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .3s;font-family:inherit;text-transform:uppercase}
+.landing-footer-bottom-links button:hover{border-color:var(--gold);color:var(--gold)}
+
+/* MODAL */
+.legal-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:1500;display:none;align-items:center;justify-content:center;padding:20px;animation:fadeIn .3s}
+.legal-modal-backdrop.open{display:flex}
+.legal-modal{background:linear-gradient(180deg,#111 0%,#0a0a0a 100%);border:1px solid rgba(212,175,55,0.3);border-radius:20px;max-width:720px;width:100%;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,0.8),0 0 60px var(--gold-glow);animation:fadeInUp .4s var(--ease)}
+.legal-modal-head{display:flex;align-items:center;justify-content:space-between;padding:22px 28px;border-bottom:1px solid rgba(212,175,55,0.15)}
+.legal-modal-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:18px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+.legal-modal-close{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text-dim);width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;transition:all .3s}
+.legal-modal-close:hover{background:rgba(237,66,69,0.15);border-color:rgba(237,66,69,0.4);color:#ED4245}
+.legal-modal-body{padding:24px 28px;overflow-y:auto;flex:1;color:var(--text);font-size:13px;line-height:1.8}
+.legal-modal-body h3{color:var(--gold);font-size:14px;letter-spacing:1.5px;margin:18px 0 8px;text-transform:uppercase;font-family:'Playfair Display',serif}
+.legal-modal-body h3:first-child{margin-top:0}
+.legal-modal-body p, .legal-modal-body li{color:var(--text-dim);margin-bottom:8px}
+.legal-modal-body ul{padding-left:20px;margin-bottom:12px}
+.legal-modal-body strong{color:var(--gold)}
+
+/* HOME SCREEN */
+.home-header{display:flex;align-items:center;gap:20px;margin-bottom:32px;padding:22px 26px;background:linear-gradient(135deg,rgba(212,175,55,0.08),rgba(212,175,55,0.02));border:1px solid rgba(212,175,55,0.22);border-radius:20px;position:relative;overflow:hidden}
+.home-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(212,175,55,0.06),transparent 60%);pointer-events:none}
+.home-server-icon{width:60px;height:60px;border-radius:14px;border:2px solid rgba(212,175,55,0.45);object-fit:cover;flex-shrink:0;box-shadow:0 4px 18px rgba(0,0,0,0.5)}
+.home-server-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--gold);letter-spacing:2px;text-shadow:0 2px 12px var(--gold-glow)}
+.home-server-meta{font-size:11px;color:var(--text-dim);margin-top:4px;letter-spacing:.5px}
+.home-online-dot{display:inline-block;width:7px;height:7px;background:#22c55e;border-radius:50%;margin-right:5px;box-shadow:0 0 8px rgba(34,197,94,0.6)}
+
+.section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.section-card{background:rgba(12,12,12,0.92);border:1px solid rgba(212,175,55,0.12);border-radius:16px;padding:22px 20px;cursor:pointer;transition:all .35s var(--ease);position:relative;overflow:hidden;user-select:none}
+.section-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(212,175,55,0.07),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.section-card:hover::before{opacity:1}
+.section-card:hover{border-color:rgba(212,175,55,0.5);transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,0.65),0 0 22px rgba(212,175,55,0.1)}
+.section-card:active{transform:translateY(-1px)}
+.section-card-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px;flex-shrink:0}
+.section-card-name{font-weight:900;font-size:13px;color:var(--text);letter-spacing:.5px;margin-bottom:6px;text-transform:uppercase}
+.section-card-desc{font-size:12px;color:var(--text-dim);line-height:1.55}
+
+.section-back-bar{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;padding:9px 16px;background:rgba(212,175,55,0.05);border:1px solid rgba(212,175,55,0.18);border-radius:10px;cursor:pointer;transition:all .28s;font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.8px;text-transform:uppercase}
+.section-back-bar:hover{background:rgba(212,175,55,0.13);border-color:var(--gold);transform:translateX(-2px)}
+.section-back-sep{color:rgba(212,175,55,0.4);margin:0 4px}
+.section-current-label{color:var(--text-dim);font-weight:600;text-transform:none;letter-spacing:.3px}
+
+/* SERVER GROUPS IN SIDEBAR */
+.server-group-sep{padding:10px 18px 5px;font-size:9px;font-weight:900;color:var(--text-dim);letter-spacing:2.5px;text-transform:uppercase;border-top:1px solid rgba(255,255,255,0.05);margin-top:6px;flex-shrink:0}
+.server-group-sep:first-child{border-top:none;margin-top:0}
+.server-item-open-btn{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;border:none;border-radius:7px;padding:5px 11px;font-size:10px;font-weight:900;cursor:pointer;letter-spacing:.3px;white-space:nowrap;flex-shrink:0;transition:all .28s}
+.server-item-open-btn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(212,175,55,0.45)}
+.server-item-add-btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text-dim);border-radius:7px;padding:5px 11px;font-size:10px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .28s;white-space:nowrap}
+.server-item-add-btn:hover{border-color:rgba(212,175,55,0.4);color:var(--gold)}
+.server-item.no-bot{opacity:.75}
+.server-item.no-bot:hover{opacity:1}
+
+@media(max-width:900px){
+  .form-row{grid-template-columns:1fr}
+  .panel-inner{padding:24px 20px}
+  .section-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .sidebar{position:fixed;top:0;left:-260px;transition:left .3s ease;height:100dvh}
+  .sidebar.sidebar-open{left:0}
+  .sidebar-overlay.sidebar-open{display:block}
+  .main-content{margin-left:0}
+  .server-select-screen{padding-top:0}
+  .ss-header{padding:14px 20px}
+  .ss-body{padding:24px 20px}
+  .ss-brand{font-size:15px;letter-spacing:2px}
+  .ss-server-grid{grid-template-columns:1fr}
+  .panel-inner{padding:70px 16px 24px}
+  .jarvis-shell{height:calc(100dvh - 160px);min-height:460px;border-radius:16px!important}
+  .jarvis-header{padding:14px 16px}
+  .jarvis-messages{padding:16px;gap:12px}
+  .jarvis-empty-state{padding:12px}
+  .jarvis-empty-card{padding:24px 18px}
+  .jarvis-empty-title{font-size:21px}
+  .jarvis-composer{padding:10px 12px;gap:8px}
+  .ia-bubble{max-width:86%;font-size:12px;padding:11px 13px}
+  h2{font-size:24px;letter-spacing:4px}
+}
+@media(max-width:420px){
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stat-card{padding:16px 10px}
+  .stat-value{font-size:22px}
+  .stat-icon{font-size:24px}
+  .jarvis-shell{height:calc(100dvh - 145px);min-height:420px}
+  .jarvis-header{gap:8px}
+  .jarvis-header > div:nth-child(2){min-width:130px}
+  .jarvis-composer #ia-send-btn{min-width:52px;padding:10px}
+  .jarvis-composer #ia-btn-text{font-size:0}
+  .jarvis-composer #ia-btn-text::after{content:'➤';font-size:16px}
+  .ia-avatar{width:30px;height:30px;font-size:14px}
+}
+/* ── REFINAMIENTO DE LECTURA Y MOVIMIENTO ── */
+:root{--speed:.28s}
+button,input,select,textarea{font:inherit}button{min-width:0}img{max-width:100%}
+.lang-switcher-container{flex:1;min-width:0}
+.lang-switcher{display:inline-flex;align-items:center;gap:4px;background:rgba(212,175,55,.06);padding:4px;border-radius:11px;border:1px solid rgba(212,175,55,.2)}
+.lang-option{width:34px;height:30px;display:grid;place-items:center;background:transparent;border:1px solid transparent;border-radius:7px;color:var(--text-dim);font-size:17px;line-height:1;cursor:pointer;transition:transform .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
+.lang-option:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.32);transform:translateY(-1px)}
+.lang-option.active{background:rgba(212,175,55,.2);border-color:rgba(212,175,55,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.lang-text,.lang-flag{display:none}
+.panel-inner{width:100%;padding:clamp(22px,3vw,44px);overflow-x:hidden}
+.panel-titles{min-width:0;max-width:100%}
+.panel-titles .panel-title{font-size:clamp(21px,3vw,28px);letter-spacing:clamp(1.5px,.35vw,3px);overflow-wrap:anywhere}
+.panel-titles .panel-sub,.home-server-meta,.section-card-name,.section-card-desc,.card-title{overflow-wrap:anywhere}
+.form-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form-group{min-width:0}
+.card{padding:clamp(20px,3vw,36px);margin-bottom:24px;transition:border-color .22s var(--ease),box-shadow .22s var(--ease)}
+.card:hover{border-color:rgba(212,175,55,.3);box-shadow:0 14px 38px rgba(0,0,0,.58)}
+.section-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.section-card{min-width:0;transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.section-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 14px rgba(212,175,55,.08)}
+.home-header{margin-bottom:22px;min-width:0}.home-server-name{font-size:clamp(18px,2.5vw,22px);letter-spacing:1.5px;overflow-wrap:anywhere}
+.stat-card{transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease);animation-duration:.32s}.stat-card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 18px rgba(212,175,55,.1);animation:none}
+.stat-icon,.stat-value,.landing-stat-icon{animation:none}
+.jarvis-header>div{min-width:0}.jarvis-header strong,.jarvis-header span{overflow-wrap:anywhere}.ad-item-top{min-width:0}.ad-actions{gap:7px}.btn-ad{white-space:normal;line-height:1.25}
+@media(max-width:768px){.panel-inner{padding:70px 16px 24px}.home-header{align-items:flex-start;gap:14px}.home-server-icon{width:48px;height:48px}.form-row{grid-template-columns:1fr}.card-title{letter-spacing:1.2px}.ar-master-card,.ar-master-left{align-items:flex-start}.ar-master-card{flex-wrap:wrap}.ar-master-right{width:100%;justify-content:space-between}}
+@media(max-width:420px){.panel-top{gap:10px}.section-grid{grid-template-columns:1fr}.ad-actions .btn-ad{flex:1}.toast{left:12px;right:12px;bottom:14px;padding:13px 16px;text-align:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.home-header{justify-content:space-between}.home-server-copy{min-width:0;position:relative;z-index:1}.home-kicker{display:block;margin-bottom:5px;color:var(--gold-light);font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.home-status{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:999px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:#8be6a9;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}.home-status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(34,197,94,.65)}
+.home-overview{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 16px}.home-overview h3{font-family:'Playfair Display',serif;font-size:21px;color:var(--text);letter-spacing:.4px}.home-overview p{max-width:520px;margin-top:5px;color:var(--text-dim);font-size:12px;line-height:1.55}.section-card-icon{transition:transform .2s var(--ease),box-shadow .2s var(--ease)}.section-card:hover .section-card-icon{transform:scale(1.05);box-shadow:0 7px 18px rgba(0,0,0,.22)}
+@media(max-width:768px){.home-header{align-items:flex-start}.home-status{padding:7px 9px;font-size:9px}.home-overview{display:block}.home-overview h3{font-size:19px}.home-overview p{margin-bottom:14px}}
+</style>
+<link rel="stylesheet" href="/static/embed-color-palette.css">
+<link rel="stylesheet" href="/static/tickets-dashboard.css?v=3">
+<script src="/static/embed-color-palette.js?v=1"></script>
+</head>
+<body>
+
+<!-- LOGIN / LANDING (PUBLIC) -->
+<div id="login-screen">
+  <div class="landing">
+    <!-- NAV -->
+    <div class="landing-nav">
+      <div class="landing-nav-brand">
+        <div class="landing-nav-brand-icon">🛡️</div>
+        <span>LEGADO ANCESTRAL</span>
+      </div>
+      <div class="landing-nav-links">
+        <a onclick="document.getElementById('public-features').scrollIntoView({behavior:'smooth'})">Características</a>
+        <a onclick="document.getElementById('public-premium').scrollIntoView({behavior:'smooth'})">Premium</a>
+        <a onclick="openLegalModal('reglas')">Reglas</a>
+        <a href="https://discord.gg/vZ5MmscV5Z" target="_blank">Soporte</a>
+        <a class="landing-nav-cta" href="/auth/discord">🔐 Iniciar Sesión</a>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="landing-hero">
+      <div class="mc-stage" id="mc-stage-host"></div>
+      <div class="mc-name" id="mc-name-host">LegadoMC Network</div>
+      <p class="landing-hero-sub">
+        Sistema avanzado de gestión y moderación para tu comunidad de Discord.
+        Postulaciones múltiples, anuncios automáticos, sugerencias y mucho más,
+        todo desde un panel exclusivo dorado.
+      </p>
+      <div class="landing-hero-ctas">
+        <a class="landing-cta landing-cta-primary" href="/auth/discord">🔐 Iniciar con Discord</a>
+        <a class="landing-cta landing-cta-secondary" href="#" onclick="invitarBot(event)">➕ Invitar Bot</a>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="landing-stats">
+      <div class="landing-stat">
+        <span class="landing-stat-icon">🌐</span>
+        <div class="landing-stat-value" id="pub-stat-servidores">—</div>
+        <div class="landing-stat-label">Servidores</div>
+      </div>
+      <div class="landing-stat">
+        <span class="landing-stat-icon">👥</span>
+        <div class="landing-stat-value" id="pub-stat-usuarios">—</div>
+        <div class="landing-stat-label">Usuarios</div>
+      </div>
+      <div class="landing-stat">
+        <span class="landing-stat-icon">⚡</span>
+        <div class="landing-stat-value" id="pub-stat-uptime">—</div>
+        <div class="landing-stat-label">Uptime</div>
+      </div>
+      <div class="landing-stat">
+        <span class="landing-stat-icon">🛠️</span>
+        <div class="landing-stat-value" id="pub-stat-comandos">—</div>
+        <div class="landing-stat-label">Módulos</div>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="landing-section" id="public-features">
+      <h2 class="landing-section-title">CARACTERÍSTICAS</h2>
+      <p class="landing-section-sub">Todo lo que necesitas para administrar una comunidad ancestral</p>
+      <div class="feat-grid">
+        <div class="feat-card"><div class="feat-card-icon">🛡️</div><div class="feat-card-title">Moderación Avanzada</div><div class="feat-card-desc">Sanciona con elegancia y mensajes personalizados.</div><ul class="feat-card-list"><li>Ban / Unban / Tempban</li><li>Mute / Unmute</li><li>Warn / Unwarn</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">🤖</div><div class="feat-card-title">JARVIS IA</div><div class="feat-card-desc">Asistente inteligente integrado en el panel de control.</div><ul class="feat-card-list"><li>Consultas técnicas</li><li>Modo God (owner)</li><li>Historial de chat</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">📝</div><div class="feat-card-title">Postulaciones</div><div class="feat-card-desc">Múltiples tipos con mensajes únicos por categoría.</div><ul class="feat-card-list"><li>General / Staff / Beta</li><li>Tipos personalizados</li><li>Apertura y cierre</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">📢</div><div class="feat-card-title">Anuncios Programados</div><div class="feat-card-desc">Programa mensajes con re-envío automático.</div><ul class="feat-card-list"><li>Tiempos flexibles</li><li>Re-envío recurrente</li><li>Edita en cualquier momento</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">💡</div><div class="feat-card-title">Sistema de Sugerencias</div><div class="feat-card-desc">Canal dedicado con votación integrada.</div><ul class="feat-card-list"><li>Voto positivo / negativo</li><li>Embed automático</li><li>Configurable por canal</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">✅</div><div class="feat-card-title">Whitelist</div><div class="feat-card-desc">Roles y usuarios inmunes a la auto-moderación.</div><ul class="feat-card-list"><li>Por usuario</li><li>Por rol</li><li>Edición instantánea</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">🎨</div><div class="feat-card-title">Panel Dorado</div><div class="feat-card-desc">Dashboard web de diseño premium Gold &amp; Black, multi-servidor.</div><ul class="feat-card-list"><li>Login con Discord</li><li>Multi-servidor</li><li>ES / EN multi-idioma</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">⚡</div><div class="feat-card-title">Slash Commands</div><div class="feat-card-desc">Comandos modernos integrados con Discord.</div><ul class="feat-card-list"><li>Autocompletado</li><li>Permisos por rol</li><li>Respuestas embed</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">🔔</div><div class="feat-card-title">Mensajes Dinámicos</div><div class="feat-card-desc">Variables y Markdown soportados.</div><ul class="feat-card-list"><li>{user} / {reason}</li><li>{moderator} / {time}</li><li>Embeds enriquecidos</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">🌐</div><div class="feat-card-title">Multi-idioma</div><div class="feat-card-desc">Panel disponible en español e inglés.</div><ul class="feat-card-list"><li>ES / EN</li><li>Cambio instantáneo</li><li>Persistente</li></ul></div>
+        <div class="feat-card"><div class="feat-card-icon">🔒</div><div class="feat-card-title">Seguridad OAuth2</div><div class="feat-card-desc">Sesión segura con Discord OAuth2.</div><ul class="feat-card-list"><li>Sin contraseñas</li><li>CSRF protegido</li><li>Sesiones HTTP-only</li></ul></div>
+      </div>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="landing-section" id="public-premium">
+      <h2 class="landing-section-title">EXPERIENCIA PREMIUM</h2>
+      <p class="landing-section-sub">Cada detalle pensado para una comunidad ancestral</p>
+      <div class="feat-grid">
+        <div class="feat-card"><div class="feat-card-icon">👑</div><div class="feat-card-title">Diseño Dorado</div><div class="feat-card-desc">Identidad visual elegante inspirada en herencias ancestrales.</div></div>
+        <div class="feat-card"><div class="feat-card-icon">⚙️</div><div class="feat-card-title">Configuración Total</div><div class="feat-card-desc">Cada acción del bot puede personalizarse desde el panel.</div></div>
+        <div class="feat-card"><div class="feat-card-icon">🚀</div><div class="feat-card-title">Rendimiento</div><div class="feat-card-desc">Respuestas instantáneas y persistencia confiable.</div></div>
+        <div class="feat-card"><div class="feat-card-icon">📊</div><div class="feat-card-title">Stats en Vivo</div><div class="feat-card-desc">Servidores, usuarios y uptime actualizados al momento.</div></div>
+        <div class="feat-card"><div class="feat-card-icon">🛠️</div><div class="feat-card-title">Soporte Activo</div><div class="feat-card-desc">Equipo técnico disponible en el servidor de Discord.</div></div>
+        <div class="feat-card"><div class="feat-card-icon">🌟</div><div class="feat-card-title">Sin Anuncios</div><div class="feat-card-desc">Bot 100% gratuito sin publicidad invasiva.</div></div>
+      </div>
+    </div>
+
+    <!-- FINAL CTA -->
+    <div class="landing-final">
+      <h2>¿Listo para mejorar tu servidor?</h2>
+      <p>Inicia sesión con Discord y configura todo en minutos.</p>
+      <div class="landing-final-ctas">
+        <a class="landing-cta landing-cta-primary" href="/auth/discord">🔐 Iniciar Sesión</a>
+        <a class="landing-cta landing-cta-secondary" href="#" onclick="invitarBot(event)">➕ Invitar Bot</a>
+        <a class="landing-cta landing-cta-secondary" href="https://discord.gg/vZ5MmscV5Z" target="_blank">💬 Soporte</a>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="landing-footer">
+      <div class="landing-footer-grid">
+        <div class="landing-footer-col">
+          <h4>🛡️ LegadoMC Network</h4>
+          <p>Sistema avanzado de gestión y moderación para Discord. Diseñado para comunidades que buscan elegancia y poder.</p>
+        </div>
+        <div class="landing-footer-col">
+          <h4>Enlaces</h4>
+          <a onclick="document.getElementById('public-features').scrollIntoView({behavior:'smooth'})">Características</a>
+          <a onclick="document.getElementById('public-premium').scrollIntoView({behavior:'smooth'})">Premium</a>
+          <a href="/auth/discord">Iniciar Sesión</a>
+          <a href="#" onclick="invitarBot(event)">Invitar Bot</a>
+        </div>
+        <div class="landing-footer-col">
+          <h4>Legal</h4>
+          <a onclick="openLegalModal('terminos')">Términos de Servicio</a>
+          <a onclick="openLegalModal('privacidad')">Política de Privacidad</a>
+          <a onclick="openLegalModal('reglas')">Reglas del Bot</a>
+        </div>
+        <div class="landing-footer-col">
+          <h4>Comunidad</h4>
+          <a href="https://discord.gg/vZ5MmscV5Z" target="_blank">Servidor de Soporte</a>
+          <a href="#" onclick="invitarBot(event)">Agregar al Servidor</a>
+        </div>
+      </div>
+      <div class="landing-footer-bottom">
+        <p>© 2026 LegadoMC Network · Todos los derechos reservados</p>
+        <div class="landing-footer-bottom-links">
+          <button onclick="openLegalModal('terminos')">Términos</button>
+          <button onclick="openLegalModal('privacidad')">Privacidad</button>
+          <button onclick="openLegalModal('reglas')">Reglas</button>
+          <a href="https://discord.gg/vZ5MmscV5Z" target="_blank" style="text-decoration:none"><button>Contacto</button></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HAMBURGER (mobile) -->
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Menú" style="display:none">
+  <span></span><span></span><span></span>
+</button>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR — nav de secciones (solo visible en modo dashboard) -->
+<div class="sidebar" id="sidebar" style="display:none">
+
+  <!-- Mini cambiador de servidor -->
+  <div class="dsw-wrapper" id="dsw-wrapper">
+    <div class="dash-server-mini" id="dash-server-mini" onclick="toggleServerSwitcherDropdown()">
+      <img id="dsw-icon" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="" class="dsw-icon" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+      <div class="dsw-info">
+        <div id="dsw-name" class="dsw-name">Servidor</div>
+        <div class="dsw-sub">cambiar ▾</div>
+      </div>
+    </div>
+    <div class="dsw-dropdown" id="dsw-dropdown" style="display:none">
+      <div class="dsw-dropdown-title">Cambiar servidor</div>
+      <div id="dsw-dropdown-list" class="dsw-dropdown-list"></div>
+      <div class="dsw-back-all" onclick="backToServerSelect()">↩ Todos los servidores</div>
+    </div>
+  </div>
+
+  <!-- Items de sección -->
+  <div class="dash-nav" id="dash-nav">
+    <div class="dash-nav-item active" data-tab="home" onclick="dashNavClick('home')"><span class="dash-nav-icon">🏠</span> Inicio</div>
+    <div class="dash-nav-item" data-tab="config" onclick="dashNavClick('config')"><span class="dash-nav-icon">⚙️</span> Configuración</div>
+    <div class="dash-nav-item" data-tab="ads" onclick="dashNavClick('ads')"><span class="dash-nav-icon">📢</span> Anuncios</div>
+    <div class="dash-nav-item" data-tab="tickets" onclick="dashNavClick('tickets')"><span class="dash-nav-icon">🎟️</span> Tickets</div>
+    <div class="dash-nav-item" data-tab="antiraid" onclick="dashNavClick('antiraid')"><span class="dash-nav-icon">🛡️</span> Anti-Raid</div>
+    <div class="dash-nav-item" data-tab="ia" onclick="dashNavClick('ia')"><span class="dash-nav-icon">🤖</span> JARVIS IA</div>
+  </div>
+
+  <!-- Footer: idioma + logout -->
+  <div class="sidebar-footer">
+    <div class="lang-switcher-container">
+      <div class="lang-switcher" aria-label="Cambiar idioma">
+        <button type="button" class="lang-option active" data-lang-option="es" onclick="setLanguage('es')" title="Español" aria-label="Cambiar a español">🇪🇸</button>
+        <button type="button" class="lang-option" data-lang-option="en" onclick="setLanguage('en')" title="English" aria-label="Switch to English">🇬🇧</button>
+      </div>
+    </div>
+    <a href="/auth/logout" class="btn-logout" id="lt-logout">SALIR</a>
+  </div>
+</div>
+
+<!-- WELCOME — pantalla de selección de servidor (pantalla completa, sin sidebar) -->
+<div id="welcome" class="server-select-screen" style="display:none">
+
+  <!-- Header: marca + info de usuario -->
+  <div class="ss-header">
+    <div class="ss-brand">🛡️ LegadoMC Network</div>
+    <div class="ss-user">
+      <img src="" alt="" class="user-avatar" id="user-avatar" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+      <div class="user-info">
+        <div class="user-name" id="user-name">Cargando...</div>
+        <div class="user-tag" id="user-tag">Discord</div>
+      </div>
+      <a href="/auth/logout" class="btn-logout">SALIR</a>
+    </div>
+  </div>
+
+  <!-- Cuerpo: grid de servidores -->
+  <div class="ss-body">
+    <div class="ss-section-title" id="ss-label-active">BOT ACTIVO</div>
+    <div id="server-list-active" class="ss-server-grid"></div>
+    <div class="ss-section-title" id="ss-label-others" style="margin-top:28px">OTROS SERVIDORES</div>
+    <div id="server-list-others" class="ss-server-grid"></div>
+
+    <!-- Estadísticas al fondo -->
+    <div class="ss-stats">
+      <div class="ss-stat-item">
+        <span class="ss-stat-val" id="stat-servidores">—</span>
+        <span class="ss-stat-lbl">Servidores</span>
+      </div>
+      <div class="ss-stat-item">
+        <span class="ss-stat-val" id="stat-usuarios">—</span>
+        <span class="ss-stat-lbl">Usuarios</span>
+      </div>
+      <div class="ss-stat-item">
+        <span class="ss-stat-val" id="stat-uptime">—</span>
+        <span class="ss-stat-lbl">Uptime</span>
+      </div>
+      <div class="ss-stat-item">
+        <span class="ss-stat-val" id="stat-comandos">—</span>
+        <span class="ss-stat-lbl">Comandos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer: idioma -->
+  <div class="ss-footer">
+    <div class="lang-switcher-container">
+      <div class="lang-switcher" aria-label="Cambiar idioma">
+        <button type="button" class="lang-option active" data-lang-option="es" onclick="setLanguage('es')" title="Español" aria-label="Cambiar a español">🇪🇸</button>
+        <button type="button" class="lang-option" data-lang-option="en" onclick="setLanguage('en')" title="English" aria-label="Switch to English">🇬🇧</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- (LANDING PÚBLICA — no usada aquí, está en login-screen) -->
+
+<!-- LEGAL MODAL -->
+<div class="legal-modal-backdrop" id="legal-modal" onclick="if(event.target===this)closeLegalModal()">
+  <div class="legal-modal">
+    <div class="legal-modal-head">
+      <div class="legal-modal-title" id="legal-modal-title">—</div>
+      <button class="legal-modal-close" onclick="closeLegalModal()">✕</button>
+    </div>
+    <div class="legal-modal-body" id="legal-modal-body"></div>
+  </div>
+</div>
+
+<!-- EDITOR -->
+<div id="editor" class="main-content">
+  <div id="editor-anim-wrapper"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ── TRADUCCIONES ──
+const TR = {
+es:{
+  lang:"ESPAÑOL",flag:"🇪🇸",
+  "lt-title":"Panel de Control","lt-sub":"Inicia sesión con tu cuenta de Discord para acceder al panel de administración de tus servidores.",
+  "lt-btn":"Iniciar con Discord","lt-footer":"Solo se accede a tu nombre de usuario y lista de servidores",
+  "lt-logout":"SALIR","lt-servers-label":"MIS SERVIDORES",
+  "lt-panel-title":"PANEL MAESTRO","lt-panel-desc":"Selecciona un servidor para editar su configuración exclusiva.",
+  "tab-config":"⚙️ Config","tab-ads":"📢 Anuncios",
+  "lt-not-in-server":"El bot no está en este servidor","lt-invite-desc":"Invita el bot a este servidor para comenzar a configurarlo.",
+  "lt-invite-btn":"INVITAR BOT",
+  "card-actions":"⚙️ Configuración de Acciones","brand-title":"Colores y estilo de los embeds","brand-help":"El color general se aplica a los embeds del servidor; cada acción puede usar uno propio.",
+  "brand-color":"Color general","brand-action-color":"Color de esta acción","brand-action-override":"Personalizar el color de esta acción",
+  "brand-footer":"Texto del pie","brand-footer-icon":"Icono del pie (URL HTTPS)",
+  "brand-palette":"Paleta de colores","brand-color-custom":"Color personalizado",
+  "brand-action-help":"Baneos, advertencias y otras acciones heredan el color general si no tienen uno personalizado.",
+  "label-event":"Evento del Bot",
+  "cmd-ban":"🔨 Baneo de Usuario","cmd-unban":"🔓 Desbaneo","cmd-tempban":"⏳ Baneo Temporal",
+  "cmd-mute":"🔇 Silenciar","cmd-unmute":"🔊 Quitar Silencio","cmd-warn":"⚠️ Advertencia","cmd-unwarn":"✅ Quitar Advertencia",
+  "label-msg":"Cuerpo del Mensaje (Markdown soportado)","msg-placeholder":"Ej: 🛡️ **{user}** ha sido sancionado.\n\nRazón: {reason}",
+  "label-preview":"Vista previa en Discord","preview-note":"Las variables se muestran con ejemplos; el color y el pie coinciden con la configuración real del embed.",
+  "preview-empty":"Escribe un mensaje para ver cómo queda el embed.","preview-now":"ahora",
+  "label-vars":"Variables dinámicas (click para insertar):","label-channel":"Canal de Salida",
+  "channel-default":"📍 Seleccionar Canal","btn-save":"Guardar Configuración",
+  "card-sug":"📌 Sugerencias","label-sug-ch":"Canal de Recepción","sug-default":"❌ Desactivado","btn-sug":"Establecer Canal",
+  "card-new-ad":"📝 Nuevo Anuncio Programado","label-ad-msg":"Mensaje del Anuncio",
+  "ad-msg-placeholder":"Escribe el contenido del anuncio...",
+  "label-ad-channel":"Canal de Destino","ad-channel-default":"📍 Seleccionar Canal",
+  "label-ad-time":"Tiempo hasta envío","ad-time-placeholder":"Ej: 10m, 2h, 1d, 3d",
+  "btn-create-ad":"📅 Programar Anuncio",
+  "card-ad-list":"📋 Anuncios Programados","ad-empty-title":"No hay anuncios programados","ad-empty-desc":"Crea uno arriba para que aparezca aquí.",
+  "ad-pending":"⏳ Pendiente","ad-sent":"✅ Enviado","ad-channel":"Canal","ad-sends-in":"Envía en",
+  "ad-sent-label":"Enviado","btn-edit":"Editar","btn-send-now":"Enviar Ya","btn-delete":"Eliminar",
+  "confirm-delete":"¿Eliminar este anuncio?","btn-save-edit":"Guardar Cambios",
+  "toast-ok":"✅ Guardado correctamente","toast-err":"❌ Error al guardar","toast-conn":"❌ Sin conexión",
+  "toast-ad-ok":"📅 Anuncio programado","toast-ad-sent":"📢 Anuncio enviado","toast-ad-del":"🗑️ Anuncio eliminado",
+  "members":"miembros","bot-online":"BOT ACTIVO","bot-offline":"SIN BOT",
+  "home-kicker":"Panel de administración","home-status":"Bot conectado","home-overview-title":"Centro de control","home-overview-copy":"Elige una herramienta para administrar LegadoMC Network sin perderte entre opciones.",
+},
+en:{
+  lang:"ENGLISH",flag:"🇬🇧",
+  "lt-title":"Control Panel","lt-sub":"Log in with your Discord account to access the server administration panel.",
+  "lt-btn":"Login with Discord","lt-footer":"Only your username and server list are accessed",
+  "lt-logout":"LOGOUT","lt-servers-label":"MY SERVERS",
+  "lt-panel-title":"MASTER PANEL","lt-panel-desc":"Select a server to edit its exclusive configuration.",
+  "tab-config":"⚙️ Config","tab-ads":"📢 Announcements",
+  "lt-not-in-server":"Bot is not in this server","lt-invite-desc":"Invite the bot to this server to start configuring it.",
+  "lt-invite-btn":"INVITE BOT",
+  "card-actions":"⚙️ Action Configuration","brand-title":"Embed colors and style","brand-help":"The global color is used for server embeds; each action can use its own.",
+  "brand-color":"Global color","brand-action-color":"Color for this action","brand-action-override":"Customize this action's color",
+  "brand-footer":"Footer text","brand-footer-icon":"Footer icon (HTTPS URL)",
+  "brand-palette":"Color palette","brand-color-custom":"Custom color",
+  "brand-action-help":"Bans, warnings and other actions inherit the global color unless they have a custom one.",
+  "label-event":"Bot Event",
+  "cmd-ban":"🔨 User Ban","cmd-unban":"🔓 Unban","cmd-tempban":"⏳ Temporary Ban",
+  "cmd-mute":"🔇 Mute","cmd-unmute":"🔊 Unmute","cmd-warn":"⚠️ Warning","cmd-unwarn":"✅ Remove Warning",
+  "label-msg":"Message Body (Markdown supported)","msg-placeholder":"Ex: 🛡️ **{user}** has been sanctioned.\n\nReason: {reason}",
+  "label-preview":"Discord preview","preview-note":"Variables use sample values; the embed color and footer match this server's actual settings.",
+  "preview-empty":"Write a message to see how the embed looks.","preview-now":"now",
+  "label-vars":"Dynamic variables (click to insert):","label-channel":"Output Channel",
+  "channel-default":"📍 Select Channel","btn-save":"Save Configuration",
+  "card-sug":"📌 Suggestions","label-sug-ch":"Reception Channel","sug-default":"❌ Disabled","btn-sug":"Set Channel",
+  "card-new-ad":"📝 New Scheduled Announcement","label-ad-msg":"Announcement Message",
+  "ad-msg-placeholder":"Write the announcement content...",
+  "label-ad-channel":"Target Channel","ad-channel-default":"📍 Select Channel",
+  "label-ad-time":"Time until send","ad-time-placeholder":"E.g: 10m, 2h, 1d, 3d",
+  "btn-create-ad":"📅 Schedule Announcement",
+  "card-ad-list":"📋 Scheduled Announcements","ad-empty-title":"No scheduled announcements","ad-empty-desc":"Create one above to see it here.",
+  "ad-pending":"⏳ Pending","ad-sent":"✅ Sent","ad-channel":"Channel","ad-sends-in":"Sends in",
+  "ad-sent-label":"Sent","btn-edit":"Edit","btn-send-now":"Send Now","btn-delete":"Delete",
+  "confirm-delete":"Delete this announcement?","btn-save-edit":"Save Changes",
+  "toast-ok":"✅ Saved successfully","toast-err":"❌ Error saving","toast-conn":"❌ No connection",
+  "toast-ad-ok":"📅 Announcement scheduled","toast-ad-sent":"📢 Announcement sent","toast-ad-del":"🗑️ Announcement deleted",
+  "members":"members","bot-online":"BOT ACTIVE","bot-offline":"NO BOT",
+  "home-kicker":"Administration panel","home-status":"Bot connected","home-overview-title":"Control center","home-overview-copy":"Choose a tool to manage LegadoMC Network without getting lost between options.",
+}
+};
+
+let lang = localStorage.getItem('lang') || 'es';
+let currentGuildId = null;
+let currentGuildData = {};
+let fullConfig = {};
+let adCountdownInterval = null;
+const guildMap = new Map();
+
+const t = () => TR[lang];
+
+function applyTranslations() {
+  const tr = t();
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-lang-option]').forEach(button => {
+    const isActive = button.dataset.langOption === lang;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+  ['lt-title','lt-sub','lt-btn','lt-footer','lt-logout'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.textContent = tr[id] || '';
+  });
+}
+
+function setLanguage(nextLanguage) {
+  if (!TR[nextLanguage] || nextLanguage === lang) return;
+  lang = nextLanguage;
+  localStorage.setItem('lang', lang);
+  applyTranslations();
+  if (currentGuildId && currentGuildData.botPresent) {
+    const activeSection = document.querySelector('.tab-section.active')?.id;
+    const activeTab = activeSection?.replace(/^tab-/, '') || document.querySelector('.dash-nav-item.active')?.dataset.tab || 'home';
+    renderEditor(currentGuildData, activeTab);
+  } else if (currentGuildId) renderInvite(currentGuildData);
+}
+
+function toggleLanguage() { setLanguage(lang === 'es' ? 'en' : 'es'); }
+
+// ── SIDEBAR TOGGLE (mobile) ──
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  const open = sb.classList.toggle('sidebar-open');
+  ov.classList.toggle('sidebar-open', open);
+}
+function closeSidebarMobile() {
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('sidebar-open');
+    document.getElementById('sidebar-overlay').classList.remove('sidebar-open');
+  }
+}
+
+// ── INIT ──
+async function init() {
+  applyTranslations();
+  let me = null;
+  try { const r = await fetch('/api/me'); if(r.ok) me = await r.json(); } catch {}
+  if (!me) {
+    // Mostrar landing pública (login)
+    document.getElementById('login-screen').classList.add('active');
+    let avatarUrl = '';
+    try {
+      const sr = await fetch('/api/stats');
+      if (sr.ok) {
+        const sj = await sr.json();
+        avatarUrl = sj.botAvatar || '';
+      }
+    } catch {}
+    buildMinecraftTitle(avatarUrl);
+    loadPublicStats();
+    return;
+  }
+  document.getElementById('login-screen').classList.remove('active');
+  // Mostrar SÓLO la pantalla de selección de servidor (sin sidebar)
+  document.getElementById('welcome').style.display = 'flex';
+  document.getElementById('sidebar').style.display = 'none';
+  document.getElementById('editor').style.display = 'none';
+  document.getElementById('hamburger').style.display = 'none';
+  document.getElementById('user-avatar').src = me.avatar;
+  document.getElementById('user-name').textContent = me.username;
+  document.getElementById('user-tag').textContent = `ID: ${me.id}`;
+
+  // ── Activar God Mode si el usuario es el owner ──
+  if (me.isOwner) {
+    isOwnerMode = true;
+    // El badge se muestra cuando se cargue la pestaña IA
+    // (el elemento puede no existir todavía en el DOM si el editor no se ha renderizado)
+  }
+
+  loadGuilds();
+  loadStats();
+}
+
+// Stats para la landing pública (pre-login)
+async function loadPublicStats() {
+  try {
+    const r = await fetch('/api/stats');
+    if (!r.ok) return;
+    const s = await r.json();
+    const elSrv = document.getElementById('pub-stat-servidores');
+    const elUsr = document.getElementById('pub-stat-usuarios');
+    const elUpt = document.getElementById('pub-stat-uptime');
+    const elCmd = document.getElementById('pub-stat-comandos');
+    const delay = (ms) => new Promise(r => setTimeout(r, ms));
+    await delay(2200); // esperar a que termine la animación Minecraft
+    if (elSrv) animateCounter(elSrv, s.servidores, 1000);
+    await delay(120);
+    if (elUsr) animateCounter(elUsr, s.usuarios, 1200);
+    await delay(120);
+    if (elUpt && s.uptime) {
+      const h = s.uptime.horas, m = s.uptime.minutos;
+      elUpt.style.fontSize = '28px';
+      elUpt.textContent = h >= 1 ? `${h}h ${m}m` : `${m}m`;
+    }
+    await delay(120);
+    if (elCmd) animateCounter(elCmd, s.comandos, 900);
+  } catch {}
+}
+
+function animateCounter(el, target, duration = 1200, suffix = '') {
+  const start = performance.now();
+  const isDecimal = String(target).includes('.');
+  const from = 0;
+  const run = (now) => {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const val = from + (target - from) * ease;
+    el.textContent = (isDecimal ? val.toFixed(1) : Math.floor(val).toLocaleString()) + suffix;
+    if (progress < 1) requestAnimationFrame(run);
+  };
+  requestAnimationFrame(run);
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch('/api/stats');
+    if (!r.ok) return;
+    const s = await r.json();
+
+    const elSrv = document.getElementById('stat-servidores');
+    const elUsr = document.getElementById('stat-usuarios');
+    const elUpt = document.getElementById('stat-uptime');
+    const elCmd = document.getElementById('stat-comandos');
+    const badge = document.getElementById('bot-badge-tag');
+
+    if (badge && s.botTag) badge.textContent = s.botTag.split('#')[0].toUpperCase() + ' · EN LÍNEA';
+
+    const delay = (ms) => new Promise(res => setTimeout(res, ms));
+    await delay(300);
+
+    if (elSrv) animateCounter(elSrv, s.servidores, 1000);
+    await delay(100);
+    if (elUsr) animateCounter(elUsr, s.usuarios, 1200);
+    await delay(100);
+    if (elUpt && s.uptime) {
+      const h = s.uptime.horas;
+      const m = s.uptime.minutos;
+      const display = h >= 1 ? `${h}h ${m}m` : `${m}m`;
+      await delay(200);
+      elUpt.style.fontSize = '24px';
+      elUpt.textContent = display;
+      elUpt.style.animation = 'glowPulse 3s ease-in-out infinite';
+    }
+    await delay(100);
+    if (elCmd) animateCounter(elCmd, s.comandos, 900);
+  } catch {}
+}
+
+// ── MINECRAFT BLOCKS BREAKING + LOGO REVEAL ──
+function buildMinecraftTitle(avatarUrl) {
+  const host = document.getElementById('mc-stage-host');
+  if (!host) return;
+  const safeAvatar = avatarUrl || '/static/cobblestone.png';
+  // 12 bloques en círculo alrededor del logo
+  const N = 12;
+  const radius = 130;
+  let blocksHTML = '<div class="mc-blocks-ring">';
+  for (let i = 0; i < N; i++) {
+    const angle = (i / N) * Math.PI * 2 - Math.PI / 2;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    // dirección de "explosión" hacia afuera
+    const tx = Math.cos(angle) * 80;
+    const ty = Math.sin(angle) * 80;
+    const delay = (i * 0.06).toFixed(2);
+    const shatterDelay = (1.6 + i * 0.06).toFixed(2);
+    blocksHTML += `
+      <div class="mc-block-wrap" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)">
+        <div class="mc-block" style="--tx:${tx.toFixed(0)}px;--ty:${ty.toFixed(0)}px;animation-delay:${delay}s,${shatterDelay}s"></div>
+        <div class="mc-particles" style="animation-delay:${shatterDelay}s">
+          <span style="animation-delay:${shatterDelay}s"></span>
+          <span style="animation-delay:${shatterDelay}s"></span>
+          <span style="animation-delay:${shatterDelay}s"></span>
+          <span style="animation-delay:${shatterDelay}s"></span>
+          <span style="animation-delay:${shatterDelay}s"></span>
+          <span style="animation-delay:${shatterDelay}s"></span>
+        </div>
+      </div>`;
+  }
+  blocksHTML += '</div>';
+  host.innerHTML = `
+    ${blocksHTML}
+    <div class="mc-logo">
+      <img src="${safeAvatar}" alt="Logo LegadoMC Network" onerror="this.style.display='none'">
+    </div>
+  `;
+}
+
+// ── CHAT IA JARVIS ──
+let iaHistory = [];
+let iaAttachment = null;  // { type:'image'|'text', data:string, mimeType:string, name:string }
+let isOwnerMode  = false; // se activa si OWNER_ID coincide con el usuario logueado
+
+function appendIaMsg(role, text) {
+  const box = document.getElementById('ia-messages');
+  if (!box) return;
+  activateJarvisConversation();
+  const isUser = role === 'user';
+  const div = document.createElement('div');
+  div.className = `ia-msg ${isUser ? 'ia-msg-user' : 'ia-msg-bot'}`;
+  div.innerHTML = `
+    <div class="ia-avatar">${isUser ? '👤' : '🤖'}</div>
+    <div class="ia-bubble">${formatIaText(text)}</div>
+  `;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function activateJarvisConversation() {
+  const box = document.getElementById('ia-messages');
+  if (!box) return;
+  document.getElementById('jarvis-empty-state')?.remove();
+  box.classList.add('has-conversation');
+}
+
+function renderJarvisWelcome() {
+  const box = document.getElementById('ia-messages');
+  if (!box) return;
+  box.classList.remove('has-conversation');
+  box.innerHTML = `
+    <div class="jarvis-empty-state" id="jarvis-empty-state">
+      <div class="jarvis-empty-card">
+        <div class="jarvis-empty-orb">🤖</div>
+        <div class="jarvis-empty-kicker">JARVIS · LEGADOMC NETWORK</div>
+        <div class="jarvis-empty-title">¿En qué trabajamos hoy?</div>
+        <p class="jarvis-empty-copy">Puedo ayudarte con la configuración, seguridad, anuncios, código y funciones de tu bot.</p>
+        <div class="jarvis-suggestion-list" aria-label="Ejemplos de preguntas">
+          <button type="button" class="jarvis-suggestion" data-jarvis-prompt="Ayúdame a configurar la moderación del bot. ¿Qué opciones debo revisar primero?">Configurar moderación</button>
+          <button type="button" class="jarvis-suggestion" data-jarvis-prompt="Quiero revisar un error del bot. Dime qué información necesitas para diagnosticarlo.">Revisar un error</button>
+          <button type="button" class="jarvis-suggestion" data-jarvis-prompt="Ayúdame a crear un anuncio para mi servidor. Pregúntame el canal, mensaje y cuándo debe enviarse.">Crear un anuncio</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function useJarvisSuggestion(button) {
+  const input = document.getElementById('ia-input');
+  if (!input || input.disabled) return;
+  input.value = button.dataset.jarvisPrompt || '';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+  sendAiMessage();
+}
+
+function formatIaText(text) {
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/```(\w+)?\n?([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+}
+
+function showIaTyping() {
+  const box = document.getElementById('ia-messages');
+  if (!box) return;
+  activateJarvisConversation();
+  const div = document.createElement('div');
+  div.className = 'ia-msg ia-msg-bot';
+  div.id = 'ia-typing-indicator';
+  div.innerHTML = `<div class="ia-avatar">🤖</div><div class="ia-bubble ia-typing"><span></span><span></span><span></span></div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function removeIaTyping() {
+  document.getElementById('ia-typing-indicator')?.remove();
+}
+
+async function sendAiMessage() {
+  const input   = document.getElementById('ia-input');
+  const sendBtn = document.getElementById('ia-send-btn');
+  const btnText = document.getElementById('ia-btn-text');
+  const spinner = document.getElementById('ia-spinner');
+  if (!input) return;
+
+  const prompt = input.value.trim();
+  if (!prompt && !iaAttachment) return;
+  if (prompt.length > 6000) {
+    showToast('El mensaje no puede superar 6.000 caracteres.', 'error');
+    return;
+  }
+
+  const attachSnapshot = iaAttachment;
+  // Guardar el historial anterior: el mensaje actual se envía como el último
+  // contenido de usuario y no debe duplicarse dentro de `history`.
+  const historyBeforeMessage = iaHistory.slice(-18);
+  const pendingHistoryEntry = {
+    role: 'user',
+    content: prompt || `[Adjunto: ${attachSnapshot?.name}]`
+  };
+  const restorePendingRequest = () => {
+    if (iaHistory[iaHistory.length - 1] === pendingHistoryEntry) iaHistory.pop();
+    if (prompt && !input.value) {
+      input.value = prompt;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (attachSnapshot && !iaAttachment) {
+      iaAttachment = attachSnapshot;
+      const isImage = attachSnapshot.type === 'image';
+      const size = isImage
+        ? Math.floor(attachSnapshot.data.length * 3 / 4)
+        : new Blob([attachSnapshot.data]).size;
+      const previewUrl = isImage
+        ? `data:${attachSnapshot.mimeType};base64,${attachSnapshot.data}`
+        : null;
+      renderIaAttachPreview(attachSnapshot.name, formatBytes(size), previewUrl, isImage);
+    }
+  };
+
+  input.value = '';
+  input.style.height = '';
+  input.disabled = true;
+  sendBtn.disabled = true;
+  btnText.textContent = 'Pensando';
+  spinner.style.display = 'inline';
+  clearIaAttachment();
+
+  const requestController = new AbortController();
+  const requestTimeout = setTimeout(() => requestController.abort(), 35_000);
+  const slowRequestNotice = setTimeout(() => {
+    if (btnText) btnText.textContent = 'JARVIS tarda…';
+  }, 12_000);
+
+  const displayText = attachSnapshot
+    ? (prompt ? `${prompt}\n📎 ${attachSnapshot.name}` : `📎 ${attachSnapshot.name}`)
+    : prompt;
+  appendIaMsg('user', displayText);
+  iaHistory.push(pendingHistoryEntry);
+  showIaTyping();
+
+  try {
+    const body = { prompt, history: historyBeforeMessage, guildId: currentGuildId || null };
+    if (attachSnapshot) body.attachment = attachSnapshot;
+
+    const res = await fetch('/api/admin/ai-chat', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: requestController.signal
+    });
+    removeIaTyping();
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      restorePendingRequest();
+      appendIaMsg('bot', `❌ Error: ${err.error || 'No se pudo conectar con la IA.'}`);
+      return;
+    }
+    const data = await res.json();
+
+    // ── Mostrar herramientas usadas (si las hay) ──
+    if (data.toolCalls?.length) {
+      const box = document.getElementById('ia-messages');
+      const toolDiv = document.createElement('div');
+      toolDiv.className = 'ia-tool-log';
+      const toolNames = {
+        ver_configuracion: '📋 Ver configuración',
+        configurar_accion: '⚙️ Configurar acción',
+        ver_estadisticas:  '📊 Ver estadísticas',
+        ver_canales:       '📡 Ver canales',
+        listar_anuncios:   '📢 Listar anuncios',
+        crear_anuncio:     '📅 Crear anuncio',
+        eliminar_anuncio:  '🗑️ Eliminar anuncio',
+        ver_postulaciones: '📋 Ver postulaciones',
+        configurar_sugerencias: '💡 Config. sugerencias',
+        ver_codigo_bot:    '🔍 Ver código del bot'
+      };
+      data.toolCalls.forEach(tc => {
+        const ok  = !tc.result?.error;
+        const lbl = toolNames[tc.name] || tc.name;
+        const chip = document.createElement('span');
+        chip.className = `ia-tool-chip ${ok ? 'ia-tool-ok' : 'ia-tool-err'}`;
+        chip.textContent = `${lbl} ${ok ? '✓' : '✗'}`;
+        toolDiv.appendChild(chip);
+      });
+      box?.appendChild(toolDiv);
+      box && (box.scrollTop = box.scrollHeight);
+    }
+
+    const reply = data.response || '*(sin respuesta)*';
+    iaHistory.push({ role: 'assistant', content: reply });
+    appendIaMsg('bot', reply);
+
+    if (data.isOwner && !isOwnerMode) {
+      isOwnerMode = true;
+      const badge = document.getElementById('ia-mode-badge');
+      if (badge) badge.style.display = 'flex';
+      const sub = document.getElementById('ia-header-sub');
+      if (sub) sub.textContent = 'GOD MODE · Herramientas activas';
+    }
+  } catch (err) {
+    removeIaTyping();
+    restorePendingRequest();
+    const errorMessage = err.name === 'AbortError'
+      ? 'JARVIS tardó demasiado en responder. Tu mensaje quedó listo para reintentarlo.'
+      : `Error de red: ${err.message}`;
+    appendIaMsg('bot', `❌ ${errorMessage}`);
+  } finally {
+    clearTimeout(requestTimeout);
+    clearTimeout(slowRequestNotice);
+    input.disabled = false;
+    sendBtn.disabled = false;
+    btnText.textContent = 'Enviar';
+    spinner.style.display = 'none';
+    input.focus();
+  }
+}
+
+// ── Adjuntar archivo/imagen ──
+function openIaFilePicker() {
+  document.getElementById('ia-file-input')?.click();
+}
+
+function onIaFileSelected(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  e.target.value = '';
+
+  const MAX_IMG  = 4 * 1024 * 1024; // 4 MB
+  const MAX_TEXT = 512 * 1024;       // 512 KB
+
+  const safeImageTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+  const safeTextExtension = /\.(js|ts|json|txt|md|css|html|py)$/i;
+  const isImage = safeImageTypes.has(file.type);
+  const isText  = safeTextExtension.test(file.name);
+
+  if (!isImage && !isText) {
+    showToast('Solo puedes adjuntar PNG, JPG, WEBP o archivos de código y texto permitidos.', 'error');
+    return;
+  }
+
+  if (isImage && file.size > MAX_IMG) {
+    showToast('La imagen supera 4 MB.', 'error'); return;
+  }
+  if (isText && file.size > MAX_TEXT) {
+    showToast('El archivo supera 512 KB.', 'error'); return;
+  }
+
+  const reader = new FileReader();
+
+  if (isImage) {
+    reader.onload = ev => {
+      const dataUrl  = ev.target.result;
+      const base64   = dataUrl.split(',')[1];
+      iaAttachment   = { type: 'image', data: base64, mimeType: file.type, name: file.name };
+      renderIaAttachPreview(file.name, formatBytes(file.size), dataUrl, true);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    reader.onload = ev => {
+      iaAttachment = { type: 'text', data: ev.target.result, mimeType: 'text/plain', name: file.name };
+      renderIaAttachPreview(file.name, formatBytes(file.size), null, false);
+    };
+    reader.readAsText(file);
+  }
+}
+
+function renderIaAttachPreview(name, size, thumbSrc, isImage) {
+  const preview = document.getElementById('ia-file-preview');
+  const icon    = document.getElementById('ia-file-icon');
+  const nameEl  = document.getElementById('ia-file-name');
+  const sizeEl  = document.getElementById('ia-file-size');
+  const thumb   = document.getElementById('ia-file-thumb');
+  if (!preview) return;
+  nameEl.textContent = name;
+  sizeEl.textContent = size;
+  icon.textContent   = isImage ? '🖼️' : '📄';
+  if (isImage && thumbSrc) {
+    thumb.src            = thumbSrc;
+    thumb.style.display  = 'block';
+  } else {
+    thumb.style.display  = 'none';
+  }
+  preview.style.display = 'block';
+}
+
+function clearIaAttachment() {
+  iaAttachment = null;
+  const preview = document.getElementById('ia-file-preview');
+  if (preview) preview.style.display = 'none';
+  const thumb = document.getElementById('ia-file-thumb');
+  if (thumb) { thumb.src = ''; thumb.style.display = 'none'; }
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+function clearAiChat() {
+  iaHistory = [];
+  clearIaAttachment();
+  renderJarvisWelcome();
+}
+
+// ── INVITAR BOT ──
+async function invitarBot(ev) {
+  if (ev) ev.preventDefault();
+  try {
+    const r = await fetch('/api/stats');
+    if (r.ok) {
+      const s = await r.json();
+      if (s.clientId) {
+        window.open(`https://discord.com/oauth2/authorize?client_id=${s.clientId}&permissions=8&scope=bot%20applications.commands`, '_blank');
+        return;
+      }
+    }
+  } catch {}
+  window.open('https://discord.com/oauth2/authorize?client_id=1461376402682019983&permissions=8&scope=bot%20applications.commands', '_blank');
+}
+
+// ── LEGAL MODALS ──
+const LEGAL_DOCS = {
+  terminos: {
+    title: '📜 Términos de Servicio',
+    body: `
+      <h3>1. Aceptación de los Términos</h3>
+      <p>Al invitar y utilizar el bot <strong>LegadoMC Network</strong> en tu servidor de Discord, aceptas estos términos en su totalidad.</p>
+      <h3>2. Uso del Servicio</h3>
+      <p>El bot se proporciona "tal cual", sin garantías de ningún tipo. Te comprometes a:</p>
+      <ul>
+        <li>No utilizar el bot para actividades ilegales o que violen los Términos de Servicio de Discord.</li>
+        <li>No intentar explotar, hackear o comprometer la integridad del bot.</li>
+        <li>Respetar a otros miembros y al equipo de soporte.</li>
+      </ul>
+      <h3>3. Limitación de Responsabilidad</h3>
+      <p>El equipo de LegadoMC Network no se hace responsable por:</p>
+      <ul>
+        <li>Pérdida de datos derivada del uso del bot.</li>
+        <li>Acciones de moderación automática mal configuradas por el administrador.</li>
+        <li>Tiempo de inactividad o caídas del servicio.</li>
+      </ul>
+      <h3>4. Modificaciones</h3>
+      <p>Nos reservamos el derecho de modificar el bot, sus funciones o estos términos en cualquier momento sin previo aviso.</p>
+      <h3>5. Terminación</h3>
+      <p>Podemos suspender o terminar el acceso al bot en cualquier servidor que infrinja estas reglas, sin necesidad de explicación.</p>
+      <h3>6. Contacto</h3>
+      <p>Para cualquier consulta legal, contacta al equipo en el <a href="https://discord.gg/vZ5MmscV5Z" target="_blank" style="color:var(--gold)">Servidor de Soporte</a>.</p>
+    `
+  },
+  privacidad: {
+    title: '🔒 Política de Privacidad',
+    body: `
+      <h3>1. Datos que Recopilamos</h3>
+      <p>El bot <strong>LegadoMC Network</strong> recopila la siguiente información mínima necesaria para funcionar:</p>
+      <ul>
+        <li><strong>ID de servidor (guildId)</strong> y configuración asociada.</li>
+        <li><strong>ID de canales y roles</strong> seleccionados por el administrador.</li>
+        <li><strong>ID de usuario</strong> al iniciar sesión en el panel vía Discord OAuth2.</li>
+        <li><strong>Lista de servidores</strong> donde tienes permisos de administrador (solo durante la sesión).</li>
+      </ul>
+      <h3>2. Datos que NO Recopilamos</h3>
+      <ul>
+        <li>No almacenamos mensajes privados.</li>
+        <li>No accedemos a información personal sensible (correo, teléfono, etc.).</li>
+        <li>No vendemos ni compartimos datos con terceros.</li>
+      </ul>
+      <h3>3. Almacenamiento</h3>
+      <p>La configuración del bot se guarda en archivos locales del servidor. Las sesiones del panel son cookies HTTP-only seguras con expiración automática.</p>
+      <h3>4. Tus Derechos</h3>
+      <p>Puedes solicitar la eliminación completa de los datos de tu servidor en cualquier momento expulsando al bot. Los datos se borran automáticamente al cabo de 30 días sin actividad.</p>
+      <h3>5. Cookies y Sesión</h3>
+      <p>Usamos cookies estrictamente necesarias para mantener tu sesión iniciada. No usamos cookies de seguimiento ni publicidad.</p>
+      <h3>6. Contacto</h3>
+      <p>Para ejercer tus derechos o resolver dudas: <a href="https://discord.gg/vZ5MmscV5Z" target="_blank" style="color:var(--gold)">Servidor de Soporte</a>.</p>
+    `
+  },
+  reglas: {
+    title: '⚖️ Reglas del Bot',
+    body: `
+      <h3>1. Uso Responsable</h3>
+      <p>El administrador del servidor es responsable de configurar el bot de forma adecuada. Mensajes ofensivos o configuraciones que infrinjan los TOS de Discord pueden resultar en sanciones.</p>
+      <h3>2. Auto-Moderación</h3>
+      <ul>
+        <li>La lista de palabras prohibidas debe usarse con criterio.</li>
+        <li>El auto-ban es una función poderosa: úsala con cuidado.</li>
+        <li>Considera siempre añadir roles de staff a la <strong>whitelist</strong>.</li>
+      </ul>
+      <h3>3. Postulaciones</h3>
+      <ul>
+        <li>Los mensajes de apertura/cierre deben ser respetuosos y claros.</li>
+        <li>Cada tipo de postulación debe tener un propósito definido.</li>
+      </ul>
+      <h3>4. Anuncios</h3>
+      <ul>
+        <li>No abuses del re-envío automático para evitar spam.</li>
+        <li>El intervalo mínimo recomendado es de <strong>30 minutos</strong>.</li>
+      </ul>
+      <h3>5. Sugerencias y Sanciones</h3>
+      <p>El bot registra acciones de moderación. Usa el sistema con justicia y transparencia.</p>
+      <h3>6. Soporte</h3>
+      <p>Para reportar bugs, sugerir funciones o pedir ayuda: <a href="https://discord.gg/vZ5MmscV5Z" target="_blank" style="color:var(--gold)">Servidor de Soporte</a>.</p>
+    `
+  }
+};
+function openLegalModal(key) {
+  const doc = LEGAL_DOCS[key];
+  if (!doc) return;
+  document.getElementById('legal-modal-title').textContent = doc.title;
+  document.getElementById('legal-modal-body').innerHTML = doc.body;
+  document.getElementById('legal-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLegalModal() {
+  document.getElementById('legal-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLegalModal(); });
+
+const SELECTED_GUILD_STORAGE_KEY = 'legadomc.dashboard.selectedGuild';
+const DASHBOARD_VIEW_STORAGE_KEY = 'legadomc.dashboard.lastView';
+const DASHBOARD_TABS = ['home','config','ads','tickets','antiraid','ia'];
+function rememberSelectedGuild(guildId) {
+  try {
+    if (guildId) window.localStorage.setItem(SELECTED_GUILD_STORAGE_KEY, guildId);
+    else window.localStorage.removeItem(SELECTED_GUILD_STORAGE_KEY);
+  } catch {}
+}
+function getRememberedGuildId() {
+  try { return window.localStorage.getItem(SELECTED_GUILD_STORAGE_KEY); }
+  catch { return null; }
+}
+function getRememberedDashboardView() {
+  try {
+    const view = JSON.parse(window.localStorage.getItem(DASHBOARD_VIEW_STORAGE_KEY) || 'null');
+    return view && typeof view === 'object' ? view : null;
+  } catch { return null; }
+}
+function rememberDashboardView(nextView) {
+  try {
+    const previous = getRememberedDashboardView() || {};
+    window.localStorage.setItem(DASHBOARD_VIEW_STORAGE_KEY, JSON.stringify({ ...previous, ...nextView }));
+  } catch {}
+}
+function clearRememberedDashboardView() {
+  try { window.localStorage.removeItem(DASHBOARD_VIEW_STORAGE_KEY); } catch {}
+}
+function captureDashboardView() {
+  if (!currentGuildId) return;
+  const activeTab = document.querySelector('.tab-section.active')?.id?.replace(/^tab-/,'') || 'home';
+  const commandId = document.getElementById('command-selector')?.value || null;
+  const editor = document.getElementById('editor');
+  rememberDashboardView({
+    guildId: currentGuildId,
+    tab: DASHBOARD_TABS.includes(activeTab) ? activeTab : 'home',
+    scrollTop: Math.max(0, editor?.scrollTop || 0),
+    postuTypeId: postuActivo || null,
+    commandId
+  });
+}
+window.addEventListener('beforeunload', captureDashboardView);
+document.querySelectorAll('a[href="/auth/logout"]').forEach(link => {
+  link.addEventListener('click', () => {
+    rememberSelectedGuild(null);
+    clearRememberedDashboardView();
+  });
+});
+
+async function loadGuilds() {
+  try {
+    const r = await fetch('/api/guilds');
+    if (!r.ok) throw new Error();
+    const guilds = await r.json();
+    renderGuildList(guilds);
+    const rememberedId = getRememberedGuildId();
+    if (rememberedId) {
+      const rememberedGuild = guilds.find(guild => guild.id === rememberedId);
+      if (rememberedGuild) await selectServer(rememberedGuild, { restoreView: true });
+      else {
+        rememberSelectedGuild(null);
+        clearRememberedDashboardView();
+      }
+    }
+  } catch {
+    document.getElementById('server-list-active').innerHTML =
+      `<div style="padding:20px;color:var(--text-dim);font-size:12px">Error al cargar servidores</div>`;
+  }
+}
+
+let _allGuilds = [];
+
+function renderGuildList(guilds) {
+  _allGuilds = guilds;
+  guildMap.clear();
+  guilds.forEach(g => guildMap.set(g.id, g));
+
+  const withBot = guilds.filter(g => g.botPresent);
+  const noBot   = guilds.filter(g => !g.botPresent);
+
+  const renderCard = (g) => {
+    const img = g.icon || 'https://cdn.discordapp.com/embed/avatars/0.png';
+    const members = g.memberCount ? `${g.memberCount} miembros` : 'Sin bot';
+    const dotClass = g.botPresent ? 'active' : 'inactive';
+    const btnClass = g.botPresent ? 'bot-active' : 'bot-add';
+    const btnTxt   = g.botPresent ? 'Abrir' : '+ Bot';
+    return `<div class="ss-server-card" data-guild-id="${g.id}">
+      <span class="ss-bot-dot ${dotClass}"></span>
+      <img src="${img}" class="ss-card-img" alt="${escH(g.name)}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+      <div class="ss-card-info">
+        <div class="ss-card-name">${escH(g.name)}</div>
+        <div class="ss-card-meta">${members}</div>
+      </div>
+      <button class="ss-card-btn ${btnClass}" data-guild-id="${g.id}">${btnTxt}</button>
+    </div>`;
+  };
+
+  const activeEl = document.getElementById('server-list-active');
+  const othersEl = document.getElementById('server-list-others');
+  const labelActive = document.getElementById('ss-label-active');
+  const labelOthers = document.getElementById('ss-label-others');
+
+  if (withBot.length) {
+    if (labelActive) labelActive.style.display = '';
+    activeEl.innerHTML = withBot.map(renderCard).join('');
+  } else {
+    if (labelActive) labelActive.style.display = 'none';
+    activeEl.innerHTML = '';
+  }
+
+  if (noBot.length) {
+    if (labelOthers) labelOthers.style.display = '';
+    othersEl.innerHTML = noBot.map(renderCard).join('');
+  } else {
+    if (labelOthers) labelOthers.style.display = 'none';
+    othersEl.innerHTML = '';
+  }
+
+  if (!guilds.length) {
+    if (labelActive) labelActive.style.display = 'none';
+    if (labelOthers) labelOthers.style.display = 'none';
+    activeEl.innerHTML = `<div style="color:var(--text-dim);font-size:13px;padding:20px 0">No hay servidores disponibles.</div>`;
+  }
+
+  // Delegación de click en toda la pantalla de selección
+  [activeEl, othersEl].forEach(container => {
+    container.addEventListener('click', function(e) {
+      const item = e.target.closest('[data-guild-id]');
+      if (!item) return;
+      const guild = guildMap.get(item.dataset.guildId);
+      if (guild) selectServer(guild);
+    });
+  });
+}
+
+function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function selectServer(g, { restoreView = false } = {}) {
+  if (!g?.id) return;
+  const savedView = restoreView ? getRememberedDashboardView() : null;
+  const shouldRestoreView = Boolean(savedView && savedView.guildId === g.id);
+  const initialTab = shouldRestoreView && DASHBOARD_TABS.includes(savedView.tab) ? savedView.tab : 'home';
+  rememberSelectedGuild(g.id);
+  if (currentGuildId === g.id) { closeSidebarMobile(); return; }
+  if (!shouldRestoreView) {
+    rememberDashboardView({ guildId: g.id, tab: 'home', scrollTop: 0, postuTypeId: null, commandId: null });
+  }
+  window.TicketDashboard?.reset();
+  currentGuildId = g.id;
+  currentGuildData = g;
+  fullConfig = {};
+  postuTipos = [];
+  postuActivo = shouldRestoreView ? (savedView.postuTypeId || null) : null;
+
+  // Ocultar pantalla de selección, mostrar layout dashboard (sidebar + editor)
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'flex';
+  document.getElementById('editor').style.display = 'block';
+  document.getElementById('hamburger').style.display = '';
+  document.getElementById('dsw-dropdown').style.display = 'none';
+
+  // Actualizar mini cambiador de servidor
+  updateServerSwitcherMini(g);
+  // Actualizar dropdown con todos los demás servidores
+  populateServerSwitcherDropdown(g.id);
+  // Restaurar la sección que estaba abierta o iniciar en Inicio al cambiar de servidor.
+  updateDashNav(initialTab);
+
+  closeSidebarMobile();
+  const w = document.getElementById('editor-anim-wrapper');
+  w.classList.remove('animate-panel'); void w.offsetWidth; w.classList.add('animate-panel');
+  if (adCountdownInterval) { clearInterval(adCountdownInterval); adCountdownInterval = null; }
+  if (!g.botPresent) { renderInvite(g); return; }
+  try {
+    const r = await fetch(`/api/config/${g.id}`);
+    if (!r.ok) throw new Error();
+    g.configData = await r.json();
+    fullConfig = g.configData.msgConfig || {};
+    renderEditor(g, initialTab);
+    if (shouldRestoreView && initialTab === 'config' && savedView.commandId) {
+      const commandSelector = document.getElementById('command-selector');
+      if (commandSelector && Array.from(commandSelector.options).some(option => option.value === savedView.commandId)) {
+        commandSelector.value = savedView.commandId;
+        loadCommandConfig();
+      }
+    }
+    if (shouldRestoreView) {
+      const restoreScroll = () => {
+        if (currentGuildId !== g.id) return;
+        const editor = document.getElementById('editor');
+        if (editor) editor.scrollTop = Math.max(0, Number(savedView.scrollTop) || 0);
+      };
+      requestAnimationFrame(restoreScroll);
+      setTimeout(restoreScroll, 250);
+    }
+  } catch {
+    document.getElementById('editor-anim-wrapper').innerHTML = `<div style="padding:60px;text-align:center;color:var(--text-dim)">Error al cargar la configuración</div>`;
+  }
+}
+
+// ── NAVEGACIÓN DEL DASHBOARD ──
+function dashNavClick(tab) {
+  updateDashNav(tab);
+  switchTab(tab);
+  closeSidebarMobile();
+}
+
+function updateDashNav(tab) {
+  document.querySelectorAll('.dash-nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === tab);
+  });
+}
+
+// ── MINI CAMBIADOR DE SERVIDOR ──
+function updateServerSwitcherMini(g) {
+  const icon = document.getElementById('dsw-icon');
+  const name = document.getElementById('dsw-name');
+  if (icon) icon.src = g.icon || 'https://cdn.discordapp.com/embed/avatars/0.png';
+  if (name) name.textContent = g.name;
+}
+
+function populateServerSwitcherDropdown(currentId) {
+  const list = document.getElementById('dsw-dropdown-list');
+  if (!list) return;
+  const others = _allGuilds.filter(g => g.id !== currentId);
+  if (!others.length) {
+    list.innerHTML = `<div style="padding:10px 14px;font-size:11px;color:var(--text-dim)">No hay otros servidores</div>`;
+    return;
+  }
+  list.innerHTML = others.map(g => {
+    const img = g.icon || 'https://cdn.discordapp.com/embed/avatars/0.png';
+    const dot = g.botPresent ? '🟢' : '⚪';
+    return `<div class="dsw-dropdown-item" onclick="selectServerFromSwitcher('${g.id}')">
+      <img src="${img}" alt="" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+      <span class="dsw-dropdown-item-name">${dot} ${escH(g.name)}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleServerSwitcherDropdown() {
+  const dd = document.getElementById('dsw-dropdown');
+  if (!dd) return;
+  dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+
+function selectServerFromSwitcher(guildId) {
+  document.getElementById('dsw-dropdown').style.display = 'none';
+  const g = guildMap.get(guildId);
+  if (g) selectServer(g);
+}
+
+function backToServerSelect() {
+  window.TicketDashboard?.reset();
+  rememberSelectedGuild(null);
+  clearRememberedDashboardView();
+  currentGuildId = null; currentGuildData = null; fullConfig = {}; postuTipos = []; postuActivo = null;
+  document.getElementById('dsw-dropdown').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'none';
+  document.getElementById('editor').style.display = 'none';
+  document.getElementById('hamburger').style.display = 'none';
+  document.getElementById('welcome').style.display = 'flex';
+  if (adCountdownInterval) { clearInterval(adCountdownInterval); adCountdownInterval = null; }
+}
+
+// Cerrar dropdown del switcher al hacer click fuera
+document.addEventListener('click', function(e) {
+  const wrapper = document.getElementById('dsw-wrapper');
+  const dd = document.getElementById('dsw-dropdown');
+  if (dd && wrapper && !wrapper.contains(e.target)) {
+    dd.style.display = 'none';
+  }
+});
+
+function renderInvite(g) {
+  const tr = t();
+  document.getElementById('editor-anim-wrapper').innerHTML = `
+  <div class="panel-inner">
+    <div class="panel-top">
+      <div class="panel-titles"><div class="panel-title">${escH(g.name).toUpperCase()}</div><div class="panel-sub">${g.id}</div></div>
+    </div>
+    <div class="card"><div class="invite-card">
+      <div class="invite-icon">🤖</div>
+      <div class="invite-title">${tr['lt-not-in-server']}</div>
+      <p class="invite-desc">${tr['lt-invite-desc']}</p>
+      <a href="${g.inviteLink}" target="_blank" class="btn-invite">➕ ${tr['lt-invite-btn']}</a>
+    </div></div>
+  </div>`;
+}
+
+// ── DEFAULTS ──
+const defaults = {
+  banear:"🛡️ **BANEO DE USUARIO**\n\n👤 **Usuario:** {user}\n📜 **Razón:** {reason}\n⏰ **Fecha:** {date}",
+  tempban:"⏳ **BANEO TEMPORAL**\n\n👤 **Usuario:** {user}\n⏲️ **Duración:** {duration}\n📜 **Razón:** {reason}",
+  desbanear:"🔓 **DESBANEO**\n\n{user} ha sido reincorporado al servidor.",
+  silenciar:"🔇 **SILENCIO APLICADO**\n\n👤 **Usuario:** {user}\n⏱️ **Tiempo:** {duration}\n📜 **Razón:** {reason}",
+  desilenciar:"🔊 **SILENCIO RETIRADO**\n\n{user} puede volver a hablar.",
+  advertir:"⚠️ **ADVERTENCIA**\n\n{user}, cumple las normas.\n📜 **Razón:** {reason}\n🔢 **Total:** {warn_count}",
+  quitar_advertencia:"✅ **ADVERTENCIA REMOVIDA**\n\nHistorial limpio de {user}."
+};
+
+function getSectionName(tab) {
+  const names = { home:'Inicio', config:'Configuración', ads:'Anuncios', tickets:'Tickets', ia:'JARVIS IA', antiraid:'Anti-Raid' };
+  return names[tab] || tab;
+}
+
+function renderEditor(g, activeTab='home') {
+  const tr = t();
+  const data = g.configData || {};
+  const embedBranding = data.moderationPreview || {};
+  const channels = data.channels || [];
+  const chansHTML = channels.map(c => `<option value="${c.id}">#${escH(c.name)}</option>`).join('');
+  const gIcon = g.icon || 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+  document.getElementById('editor-anim-wrapper').innerHTML = `
+  <div class="panel-inner">
+    <div class="panel-top" style="margin-bottom:0">
+      <div class="panel-titles">
+        <div class="panel-title">${escH(g.name).toUpperCase()}</div>
+        <div class="panel-sub">${g.memberCount||'?'} ${tr['members']} · ID: ${g.id}</div>
+      </div>
+    </div>
+
+    <!-- ── BACK BAR (visible en secciones, oculto en home) ── -->
+    <div class="section-back-bar" id="section-back-bar" style="${activeTab==='home'?'display:none':'display:inline-flex'}" onclick="switchTab('home')">
+      ← Inicio<span class="section-back-sep">/</span><span class="section-current-label" id="section-current-label">${getSectionName(activeTab)}</span>
+    </div>
+
+    <!-- ── HOME ── -->
+    <div class="tab-section${activeTab==='home'?' active':''}" id="tab-home" style="margin-top:20px">
+      <div class="home-header">
+        <img src="${gIcon}" class="home-server-icon" alt="${escH(g.name)}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+        <div class="home-server-copy">
+          <span class="home-kicker">${tr['home-kicker']}</span>
+          <div class="home-server-name">${escH(g.name)}</div>
+          <div class="home-server-meta"><span class="home-online-dot"></span>${g.memberCount||'?'} ${tr['members']} · Panel de control</div>
+        </div>
+        <div class="home-status"><span class="home-status-dot"></span>${tr['home-status']}</div>
+      </div>
+      <div class="home-overview">
+        <div><h3>${tr['home-overview-title']}</h3><p>${tr['home-overview-copy']}</p></div>
+      </div>
+      <div class="section-grid">
+        <div class="section-card" data-section="config">
+          <div class="section-card-icon" style="background:linear-gradient(135deg,rgba(212,175,55,0.2),rgba(212,175,55,0.05));border:1px solid rgba(212,175,55,0.3)">⚙️</div>
+          <div class="section-card-name">Configuración</div>
+          <div class="section-card-desc">Mensajes y canales para ban, mute, warn y otros comandos de moderación.</div>
+        </div>
+        <div class="section-card" data-section="ads">
+          <div class="section-card-icon" style="background:linear-gradient(135deg,rgba(88,101,242,0.2),rgba(88,101,242,0.05));border:1px solid rgba(88,101,242,0.35)">📢</div>
+          <div class="section-card-name">Anuncios</div>
+          <div class="section-card-desc">Programa anuncios automáticos con re-envío en bucle y edición instantánea.</div>
+        </div>
+        <div class="section-card" data-section="tickets">
+          <div class="section-card-icon" style="background:linear-gradient(135deg,rgba(212,175,55,0.2),rgba(212,175,55,0.05));border:1px solid rgba(212,175,55,0.3)">🎟️</div>
+          <div class="section-card-name">Sistema de Tickets</div>
+          <div class="section-card-desc">Configura paneles, formularios, roles de soporte, transcripciones y métricas.</div>
+        </div>
+        <div class="section-card" data-section="config" data-scroll="postu">
+          <div class="section-card-icon" style="background:linear-gradient(135deg,rgba(87,242,135,0.15),rgba(87,242,135,0.03));border:1px solid rgba(87,242,135,0.3)">📋</div>
+          <div class="section-card-name">Postulaciones</div>
+          <div class="section-card-desc">Tipos de postulación con mensajes de apertura y cierre personalizados.</div>
+        </div>
+        <div class="section-card" data-section="config" data-scroll="sug">
+          <div class="section-card-icon" style="background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(34,197,94,0.03));border:1px solid rgba(34,197,94,0.3)">💡</div>
+          <div class="section-card-name">Sugerencias</div>
+          <div class="section-card-desc">Canal de sugerencias con votación integrada para tu comunidad.</div>
+        </div>
+        <div class="section-card" data-section="antiraid">
+          <div class="section-card-icon" style="background:linear-gradient(135deg,rgba(239,68,68,0.2),rgba(239,68,68,0.03));border:1px solid rgba(239,68,68,0.35)">🛡️</div>
+          <div class="section-card-name">Anti-Raid</div>
+          <div class="section-card-desc">Protección total: join flood, anti-nuke, account age, mass ban/kick y lockdown automático.</div>
+        </div>
+        <div class="section-card" data-section="ia">
+          <div class="section-card-icon" style="background:linear-gradient(135deg,rgba(249,115,22,0.15),rgba(249,115,22,0.03));border:1px solid rgba(249,115,22,0.3)">🤖</div>
+          <div class="section-card-name">JARVIS IA</div>
+          <div class="section-card-desc">Asistente IA para consultas técnicas, código y configuración del bot.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 1: Configuración ── -->
+    <div class="tab-section${activeTab==='config'?' active':''}" id="tab-config">
+      <div class="card">
+        <div class="card-title">${tr['card-actions']}</div>
+        <div style="margin-bottom:26px">
+          <label>${tr['label-event']}</label>
+          <select id="command-selector">
+            <option value="banear">${tr['cmd-ban']}</option>
+            <option value="desbanear">${tr['cmd-unban']}</option>
+            <option value="tempban">${tr['cmd-tempban']}</option>
+            <option value="silenciar">${tr['cmd-mute']}</option>
+            <option value="desilenciar">${tr['cmd-unmute']}</option>
+            <option value="advertir">${tr['cmd-warn']}</option>
+            <option value="quitar_advertencia">${tr['cmd-unwarn']}</option>
+          </select>
+        </div>
+        <div class="moderation-message-grid" style="margin-bottom:26px">
+          <div class="moderation-message-editor">
+            <label>${tr['label-msg']}</label>
+            <textarea id="message-text" placeholder="${tr['msg-placeholder']}"></textarea>
+            <div class="variable-section">${tr['label-vars']}</div>
+            <div class="variable-badges">
+              ${[
+                '{user}','{user_name}','{user_id}',
+                '{moderator}','{mod_name}','{mod_id}',
+                '{reason}','{duration}','{warn_count}',
+                '{server}','{member_count}','{guild_id}',
+                '{date}','{time}','{bot_name}'
+              ].map(v=>`<span class="variable-badge" data-var="${v}" title="${v}">${v}</span>`).join('')}
+            </div>
+          </div>
+          <div class="moderation-preview-column">
+            <div class="moderation-preview-heading">
+              <strong>${tr['label-preview']}</strong>
+              <span>DISCORD</span>
+            </div>
+            <div class="discord-preview-surface">
+              <div class="discord-preview-message-header">
+                <img id="moderation-preview-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="">
+                <div>
+                  <div class="discord-preview-author">
+                    <strong id="moderation-preview-bot-name">LegadoMC Network</strong>
+                    <span class="discord-preview-bot-tag">BOT</span>
+                    <time>· ${tr['preview-now']}</time>
+                  </div>
+                </div>
+              </div>
+              <div class="discord-preview-embed" id="moderation-embed-card">
+                <div class="discord-preview-description" id="moderation-embed-description"></div>
+                <div class="discord-preview-footer" id="moderation-embed-footer" hidden>
+                  <img id="moderation-preview-footer-icon" alt="" hidden>
+                  <span id="moderation-preview-footer-text"></span>
+                </div>
+              </div>
+            </div>
+            <p class="moderation-preview-note">${tr['preview-note']}</p>
+          </div>
+        </div>
+        <div style="margin-bottom:26px">
+          <label>${tr['label-channel']}</label>
+          <select id="channel-selector"><option value="">${tr['channel-default']}</option>${chansHTML}</select>
+        </div>
+        <section class="embed-branding-section" aria-labelledby="embed-branding-title">
+          <div class="embed-branding-section-title" id="embed-branding-title">${tr['brand-title']}</div>
+          <p class="embed-branding-help">${tr['brand-help']}</p>
+          <div class="embed-branding-grid">
+            <div class="embed-branding-field">
+              <label>${tr['brand-color']}</label>
+              ${window.EmbedColorPalette.render({
+                value: embedBranding.color,
+                id: 'embed-branding-color',
+                locale: lang,
+                paletteLabel: tr['brand-palette'],
+                customLabel: tr['brand-color-custom']
+              })}
+            </div>
+            <div class="embed-branding-field">
+              <label class="embed-color-override-toggle">
+                <input id="command-color-override" type="checkbox" ${data.msgConfig?.banear?.color ? 'checked' : ''}>
+                <span>${tr['brand-action-override']}</span>
+              </label>
+              <div id="command-color-picker" class="embed-color-override-control" ${data.msgConfig?.banear?.color ? '' : 'hidden'}>
+                ${window.EmbedColorPalette.render({
+                  value: data.msgConfig?.banear?.color || embedBranding.color,
+                  id: 'command-embed-color',
+                  locale: lang,
+                  paletteLabel: tr['brand-palette'],
+                  customLabel: tr['brand-color-custom']
+                })}
+              </div>
+              <p class="embed-branding-help">${tr['brand-action-help']}</p>
+            </div>
+            <div class="embed-branding-field embed-branding-footer-fields">
+              <label for="embed-branding-footer">${tr['brand-footer']}</label>
+              <input id="embed-branding-footer" type="text" maxlength="2048" value="${escH(embedBranding.footer || '')}" placeholder="${lang === 'en' ? 'Example: LegadoMC Community' : 'Ej: Comunidad LegadoMC'}">
+              <label for="embed-branding-footer-icon">${tr['brand-footer-icon']}</label>
+              <input id="embed-branding-footer-icon" type="url" maxlength="2048" value="${escH(embedBranding.footerIcon || '')}" placeholder="https://…">
+            </div>
+          </div>
+        </section>
+        <button class="btn-save" id="btn-save-config">${tr['btn-save']}</button>
+      </div>
+      <div class="card" style="border-left:5px solid var(--green)">
+        <div class="card-title">${tr['card-sug']}</div>
+        <div style="margin-bottom:26px">
+          <label>${tr['label-sug-ch']}</label>
+          <select id="sug-channel-selector"><option value="">${tr['sug-default']}</option>${chansHTML}</select>
+        </div>
+        <button class="btn-save" id="btn-save-sug" style="background:linear-gradient(135deg,#111,#1a1a1a);color:var(--green);border:1px solid var(--green)">${tr['btn-sug']}</button>
+      </div>
+
+
+      <!-- POSTULACIONES (Sistema multi-tipo) -->
+      <div class="card" style="border-left:5px solid #5865F2">
+        <div class="card-title">📋 Postulaciones</div>
+        <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px">
+          Crea y gestiona <strong>tipos de postulación</strong> (general, beta-test, staff, etc.).
+          Cada tipo tiene un mensaje de <span style="color:#57F287">apertura</span> y otro de <span style="color:#ED4245">cierre</span>.
+          Los comandos <code>/postu-abierta tipo:</code> y <code>/postu-cerrada tipo:</code> enviarán el mensaje guardado automáticamente.
+        </p>
+
+        <!-- Selector + acciones -->
+        <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <label>Tipo de postulación</label>
+            <select id="postu-tipo-selector"><option value="">— Selecciona un tipo —</option></select>
+          </div>
+          <button type="button" id="btn-postu-nuevo" class="btn-ad btn-ad-send" style="padding:11px 16px;font-size:12px;border-radius:10px;white-space:nowrap;background:linear-gradient(135deg,#3c4ae0,#5865F2);color:#fff;border:none;font-weight:800">+ Nuevo tipo</button>
+          <button type="button" id="btn-postu-eliminar" class="btn-ad btn-ad-send" style="padding:11px 16px;font-size:12px;border-radius:10px;white-space:nowrap;background:rgba(237,66,69,0.15);color:#ED4245;border:1px solid rgba(237,66,69,0.4);font-weight:800">🗑️ Eliminar</button>
+        </div>
+
+        <!-- Editor de tipo (oculto si no hay seleccionado) -->
+        <div id="postu-editor" style="display:none">
+          <div style="margin-bottom:14px">
+            <label>Nombre del tipo (visible en Discord)</label>
+            <input type="text" id="postu-edit-nombre" placeholder="Ej: Beta Test" maxlength="50">
+          </div>
+
+          <!-- Apertura -->
+          <div style="background:rgba(87,242,135,0.05);border:1px solid rgba(87,242,135,0.2);border-radius:12px;padding:18px;margin-bottom:14px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+              <span style="font-size:16px">✅</span>
+              <span style="font-weight:800;font-size:14px;color:#57F287">Mensaje de APERTURA</span>
+            </div>
+            <div style="margin-bottom:14px">
+              <label>Canal donde enviar al abrir</label>
+              <select id="postu-edit-canal-abierta"><option value="">— Sin canal —</option>${chansHTML}</select>
+            </div>
+            <div>
+              <label>Mensaje (variables: {server}, {user}, {date})</label>
+              <textarea id="postu-edit-msg-abierta" placeholder="✅ ¡Las postulaciones están ABIERTAS!" style="min-height:90px"></textarea>
+            </div>
+          </div>
+
+          <!-- Cierre -->
+          <div style="background:rgba(237,66,69,0.05);border:1px solid rgba(237,66,69,0.2);border-radius:12px;padding:18px;margin-bottom:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+              <span style="font-size:16px">🔒</span>
+              <span style="font-weight:800;font-size:14px;color:#ED4245">Mensaje de CIERRE</span>
+            </div>
+            <div style="margin-bottom:14px">
+              <label>Canal donde enviar al cerrar</label>
+              <select id="postu-edit-canal-cerrada"><option value="">— Sin canal —</option>${chansHTML}</select>
+            </div>
+            <div>
+              <label>Mensaje</label>
+              <textarea id="postu-edit-msg-cerrada" placeholder="🔒 Las postulaciones están CERRADAS." style="min-height:90px"></textarea>
+            </div>
+          </div>
+
+          <button class="btn-save" id="btn-save-postu" style="background:linear-gradient(135deg,#3c4ae0,#5865F2);color:#fff;border:none">💾 Guardar todos los tipos</button>
+          <div id="postu-save-msg" style="margin-top:10px;font-size:13px;display:none"></div>
+        </div>
+
+        <div id="postu-empty" style="text-align:center;padding:30px;color:var(--text-dim);font-size:13px;border:2px dashed rgba(255,255,255,0.08);border-radius:12px">
+          📋 No hay tipos de postulación. Haz clic en <strong style="color:#5865F2">+ Nuevo tipo</strong> para crear uno.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 2: Anuncios ── -->
+    <div class="tab-section${activeTab==='ads'?' active':''}" id="tab-ads">
+      <div class="card">
+        <div class="card-title">${tr['card-new-ad']}</div>
+        <div class="form-group-full">
+          <label>${tr['label-ad-msg']}</label>
+          <textarea id="ad-msg" placeholder="${tr['ad-msg-placeholder']}" style="min-height:130px"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>${tr['label-ad-channel']}</label>
+            <select id="ad-channel"><option value="">${tr['ad-channel-default']}</option>${chansHTML}</select>
+          </div>
+          <div class="form-group">
+            <label>${tr['label-ad-time']}</label>
+            <input type="text" id="ad-time" placeholder="${tr['ad-time-placeholder']}">
+            <div class="time-hint">10m · 2h · 1d · 3d · 1w</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin:4px 0 18px;padding:14px 16px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.18);border-radius:12px">
+          <label class="am-switch"><input type="checkbox" id="ad-repetir"><span class="am-slider"></span></label>
+          <div style="flex:1">
+            <div style="font-weight:800;font-size:13px;color:var(--gold)">🔁 Re-enviar en bucle</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px">Al activarse, el anuncio se enviará repetidamente cada vez que pase el tiempo indicado, borrando el mensaje anterior antes de enviar el nuevo.</div>
+          </div>
+        </div>
+        <button class="btn-create" id="btn-create-ad">${tr['btn-create-ad']}</button>
+      </div>
+      <div class="card" id="ad-list-card">
+        <div class="card-title">${tr['card-ad-list']}</div>
+        <div id="ad-list-container"><div style="text-align:center;color:var(--text-dim);padding:20px">Cargando...</div></div>
+      </div>
+    </div>
+
+    <!-- ── TAB: Anti-Raid ── -->
+    <div class="tab-section${activeTab==='antiraid'?' active':''}" id="tab-antiraid">
+
+      <!-- Master toggle card -->
+      <div class="card ar-master-card" id="ar-master-card">
+        <div class="ar-master-left">
+          <div class="ar-shield-icon" id="ar-shield-icon">🛡️</div>
+          <div>
+            <div class="ar-master-title">Protección Anti-Raid</div>
+            <div class="ar-master-sub" id="ar-master-sub">Cargando estado...</div>
+          </div>
+        </div>
+        <div class="ar-master-right">
+          <div class="ar-lockdown-badge" id="ar-lockdown-badge" style="display:none">⚠️ BLOQUEO DE EMERGENCIA ACTIVO</div>
+          <label class="ar-toggle-switch">
+            <input type="checkbox" id="ar-enabled-toggle" onchange="toggleAntiRaid(this.checked)">
+            <span class="ar-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Protocolos activos (solo se muestran cuando está activo) -->
+      <div class="ar-protocols-grid" id="ar-protocols">
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">🌊</div>
+          <div class="ar-proto-name">Protección contra entradas masivas</div>
+          <div class="ar-proto-desc">Detecta oleadas de entradas y activa el bloqueo de emergencia</div>
+        </div>
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">👶</div>
+          <div class="ar-proto-name">Filtro de antigüedad de cuenta</div>
+          <div class="ar-proto-desc">Expulsa cuentas demasiado nuevas según la configuración</div>
+        </div>
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">🤖</div>
+          <div class="ar-proto-name">Protección contra bots</div>
+          <div class="ar-proto-desc">Bloquea bots no autorizados al entrar al servidor</div>
+        </div>
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">💣</div>
+          <div class="ar-proto-name">Protección contra destrucción masiva</div>
+          <div class="ar-proto-desc">Detecta borrados masivos de canales y roles para proteger el servidor</div>
+        </div>
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">🔨</div>
+          <div class="ar-proto-name">Protección contra baneos masivos</div>
+          <div class="ar-proto-desc">Detecta baneos masivos de cuentas administrativas comprometidas</div>
+        </div>
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">👢</div>
+          <div class="ar-proto-name">Protección contra expulsiones masivas</div>
+          <div class="ar-proto-desc">Detecta expulsiones masivas y protege al servidor</div>
+        </div>
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">🔒</div>
+          <div class="ar-proto-name">Bloqueo de emergencia automático</div>
+          <div class="ar-proto-desc">Bloquea los canales cuando se detecta un ataque</div>
+        </div>
+        <div class="ar-proto-card">
+          <div class="ar-proto-icon">📋</div>
+          <div class="ar-proto-name">Registro de auditoría</div>
+          <div class="ar-proto-desc">Registra los eventos de seguridad en el canal elegido</div>
+        </div>
+      </div>
+
+      <!-- Configuración avanzada -->
+      <div class="card" style="margin-top:6px">
+        <div class="card-title">⚙️ Configuración Anti-Raid</div>
+        <div class="form-row">
+          <div>
+            <label>Canal de logs</label>
+            <select id="ar-log-channel"><option value="">Sin logs</option>${chansHTML}</select>
+          </div>
+          <div>
+            <label>Edad mínima de cuenta (días, 0 = desactivado)</label>
+            <input type="number" id="ar-account-age" min="0" max="365" value="7" style="background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;width:100%;box-sizing:border-box">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Entradas para detectar raid (umbral)</label>
+            <input type="number" id="ar-join-threshold" min="2" max="100" value="10" style="background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label>Ventana de tiempo para join flood (segundos)</label>
+            <input type="number" id="ar-join-window" min="2" max="60" value="10" style="background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;width:100%;box-sizing:border-box">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Acciones para detectar nuke (umbral)</label>
+            <input type="number" id="ar-nuke-threshold" min="2" max="50" value="5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label>Ventana de tiempo para nuke (segundos)</label>
+            <input type="number" id="ar-nuke-window" min="2" max="60" value="10" style="background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;width:100%;box-sizing:border-box">
+          </div>
+        </div>
+        <!-- Opciones toggle -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
+          <label class="ar-check-row"><input type="checkbox" id="ar-anti-nuke" checked> <span>🔍 Anti-Nuke activo</span></label>
+          <label class="ar-check-row"><input type="checkbox" id="ar-anti-bots" checked> <span>🤖 Anti-Bot activo</span></label>
+          <label class="ar-check-row"><input type="checkbox" id="ar-anti-kick" checked> <span>👢 Anti Mass-Kick activo</span></label>
+          <label class="ar-check-row"><input type="checkbox" id="ar-auto-ban" checked> <span>🔨 Banear raiders automáticamente</span></label>
+          <label class="ar-check-row"><input type="checkbox" id="ar-lockdown-on-raid" checked> <span>🔒 Lockdown automático en raid</span></label>
+        </div>
+        <button class="btn-save" id="btn-save-antiraid" onclick="saveAntiRaid()">💾 GUARDAR CONFIGURACIÓN</button>
+      </div>
+
+      <!-- Control de lockdown manual -->
+      <div class="card" style="border-left:5px solid var(--red);margin-top:6px">
+        <div class="card-title">🚨 Control de Lockdown</div>
+        <p style="font-size:13px;color:var(--text-dim);margin-bottom:20px;line-height:1.6">
+          El lockdown bloquea el envío de mensajes en todos los canales y eleva la verificación al máximo. Úsalo en emergencias o levántalo cuando el raid haya terminado.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn-save" id="btn-trigger-lockdown" onclick="controlLockdown('trigger')"
+            style="background:linear-gradient(135deg,#7f1d1d,#991b1b);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);flex:1;min-width:140px">
+            🔴 Activar Lockdown
+          </button>
+          <button class="btn-save" id="btn-lift-lockdown" onclick="controlLockdown('lift')"
+            style="background:linear-gradient(135deg,#064e3b,#065f46);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);flex:1;min-width:140px">
+            🟢 Levantar Lockdown
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 3: Chat IA ── -->
+    <div class="tab-section${activeTab==='ia'?' active':''}" id="tab-ia">
+      <div class="card jarvis-shell">
+        <div class="jarvis-header">
+          <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#7a5c00);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 14px var(--gold-glow);flex-shrink:0">🤖</div>
+          <div style="flex:1;min-width:0">
+            <div style="color:var(--gold);font-weight:800;font-size:14px;letter-spacing:2px">JARVIS — ASISTENTE IA</div>
+            <div id="ia-header-sub" style="color:var(--text-dim);font-size:11px">Consultor de LegadoMC Network</div>
+          </div>
+          <!-- Badge GOD MODE (visible solo para el owner) -->
+          <div id="ia-mode-badge" style="display:none;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(212,175,55,0.18),rgba(255,50,50,0.12));border:1px solid rgba(212,175,55,0.5);border-radius:20px;padding:5px 12px;font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--gold);text-shadow:0 0 8px rgba(212,175,55,0.6);animation:godModePulse 3s ease-in-out infinite">
+            ⚡ GOD MODE
+          </div>
+          <button onclick="clearAiChat()" style="background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.2);color:var(--text-dim);border-radius:8px;padding:6px 14px;font-size:11px;cursor:pointer;transition:all .2s;flex-shrink:0" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-dim)'">🗑️ Limpiar</button>
+        </div>
+        <div id="ia-messages" class="jarvis-messages" role="log" aria-live="polite" aria-label="Conversación con JARVIS">
+          <div class="jarvis-empty-state" id="jarvis-empty-state">
+            <div class="jarvis-empty-card">
+              <div class="jarvis-empty-orb">🤖</div>
+              <div class="jarvis-empty-kicker">JARVIS · LEGADOMC NETWORK</div>
+              <div class="jarvis-empty-title">¿En qué trabajamos hoy?</div>
+              <p class="jarvis-empty-copy">Puedo ayudarte con la configuración, seguridad, anuncios, código y funciones de tu bot.</p>
+              <div class="jarvis-suggestion-list" aria-label="Ejemplos de preguntas">
+          <button type="button" class="jarvis-suggestion" data-jarvis-prompt="Ayúdame a configurar la moderación del bot. ¿Qué opciones debo revisar primero?">Configurar moderación</button>
+          <button type="button" class="jarvis-suggestion" data-jarvis-prompt="Quiero revisar un error del bot. Dime qué información necesitas para diagnosticarlo.">Revisar un error</button>
+          <button type="button" class="jarvis-suggestion" data-jarvis-prompt="Ayúdame a crear un anuncio para mi servidor. Pregúntame el canal, mensaje y cuándo debe enviarse.">Crear un anuncio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Preview del archivo adjunto -->
+        <div id="ia-file-preview" class="jarvis-file-preview">
+          <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(212,175,55,0.07);border:1px solid rgba(212,175,55,0.25);border-radius:10px;padding:7px 14px;max-width:100%">
+            <span id="ia-file-icon" style="font-size:18px">📎</span>
+            <div style="flex:1;overflow:hidden;min-width:0">
+              <div id="ia-file-name" style="font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+              <div id="ia-file-size" style="font-size:10px;color:var(--text-dim)"></div>
+            </div>
+            <img id="ia-file-thumb" src="" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:none;flex-shrink:0">
+            <button onclick="clearIaAttachment()" title="Quitar adjunto" style="background:none;border:none;color:rgba(255,80,80,0.8);cursor:pointer;font-size:17px;line-height:1;padding:0 2px;flex-shrink:0;transition:color .15s" onmouseover="this.style.color='#ff5050'" onmouseout="this.style.color='rgba(255,80,80,0.8)'">✕</button>
+          </div>
+        </div>
+        <!-- Área de escritura + botones -->
+        <div class="jarvis-composer">
+          <!-- Input oculto para archivos -->
+          <input type="file" id="ia-file-input" accept="image/*,.js,.ts,.json,.txt,.md,.css,.html,.py" style="display:none" onchange="onIaFileSelected(event)">
+          <!-- Botón adjuntar -->
+          <button id="ia-attach-btn" onclick="openIaFilePicker()" title="Adjuntar imagen o archivo de código" style="background:rgba(212,175,55,0.07);border:1px solid rgba(212,175,55,0.2);color:var(--gold);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:17px;flex-shrink:0;transition:all .2s;line-height:1" onmouseover="this.style.background='rgba(212,175,55,0.15)'" onmouseout="this.style.background='rgba(212,175,55,0.07)'">📎</button>
+          <textarea id="ia-input" placeholder="Escribe tu pregunta o consulta técnica..." rows="1" aria-label="Mensaje para JARVIS" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAiMessage()}"></textarea>
+          <button onclick="sendAiMessage()" id="ia-send-btn" style="background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;border:none;border-radius:12px;padding:10px 18px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .2s;flex-shrink:0">
+            <span id="ia-btn-text">Enviar</span>
+            <span id="ia-spinner" style="display:none">⏳</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="tab-section${activeTab==='tickets'?' active':''}" id="tab-tickets">
+      <div id="tickets-dashboard-root" data-guild-id="${g.id}" data-lang="${lang}" data-default-embed-color="${window.EmbedColorPalette.normalize(embedBranding.color)}">
+        <div class="ticket-loading-card">Cargando el sistema de tickets…</div>
+      </div>
+    </div>
+  </div>`;
+
+  // ── Section card clicks (home screen) ──
+  document.getElementById('tab-home')?.addEventListener('click', e => {
+    const card = e.target.closest('[data-section]');
+    if (!card) return;
+    switchTab(card.dataset.section, card.dataset.scroll || null);
+  });
+
+  // ── Bind all interactive elements via event listeners ──
+  document.getElementById('command-selector')?.addEventListener('change', loadCommandConfig);
+  document.getElementById('message-text')?.addEventListener('input', updateModerationPreview);
+  document.getElementById('embed-branding-color')?.addEventListener('input', updateModerationPreview);
+  document.getElementById('embed-branding-footer')?.addEventListener('input', updateModerationPreview);
+  document.getElementById('embed-branding-footer-icon')?.addEventListener('input', updateModerationPreview);
+  document.getElementById('command-embed-color')?.addEventListener('input', updateModerationPreview);
+  document.getElementById('command-color-override')?.addEventListener('change', event => {
+    const picker = document.getElementById('command-color-picker');
+    if(picker) picker.hidden = !event.target.checked;
+    updateModerationPreview();
+  });
+  document.getElementById('btn-save-config')?.addEventListener('click', saveConfig);
+  document.getElementById('btn-save-sug')?.addEventListener('click', saveSugConfig);
+  document.getElementById('btn-save-postu')?.addEventListener('click', savePostuConfig);
+  document.getElementById('btn-create-ad')?.addEventListener('click', createAnnouncement);
+  document.querySelector('.variable-badges')?.addEventListener('click', e => {
+    const v = e.target.closest('[data-var]')?.dataset.var;
+    if (v) insertVar(v);
+  });
+  document.getElementById('tab-ads')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action][data-id]');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.id);
+    if (btn.dataset.action === 'edit') toggleEdit(id);
+    else if (btn.dataset.action === 'send') sendNow(id);
+    else if (btn.dataset.action === 'delete') deleteAd(id);
+    else if (btn.dataset.action === 'save-edit') saveEdit(id);
+  });
+  document.getElementById('ia-messages')?.addEventListener('click', e => {
+    const suggestion = e.target.closest('[data-jarvis-prompt]');
+    if (suggestion) useJarvisSuggestion(suggestion);
+  });
+
+  if (data.sugerenciasConfig?.canalId) {
+    const sel = document.getElementById('sug-channel-selector'); if(sel) sel.value = data.sugerenciasConfig.canalId;
+  }
+  // Cargar postulaciones (sistema de tipos)
+  loadPostuTipos();
+  document.getElementById('postu-tipo-selector')?.addEventListener('change', onPostuTipoChange);
+  document.getElementById('btn-postu-nuevo')?.addEventListener('click', addPostuTipo);
+  document.getElementById('btn-postu-eliminar')?.addEventListener('click', removePostuTipo);
+  ['postu-edit-nombre','postu-edit-canal-abierta','postu-edit-msg-abierta','postu-edit-canal-cerrada','postu-edit-msg-cerrada'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', syncPostuEditor);
+    document.getElementById(id)?.addEventListener('change', syncPostuEditor);
+  });
+
+  // ── IA textarea auto-resize ──
+  const iaInput = document.getElementById('ia-input');
+  if (iaInput) {
+    iaInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 180) + 'px';
+    });
+  }
+
+  loadCommandConfig();
+  if (activeTab === 'ads') loadAnnouncements();
+  if (activeTab === 'tickets') window.TicketDashboard?.load(document.getElementById('tickets-dashboard-root')?.dataset.guildId);
+  if (activeTab === 'antiraid') loadAntiRaid();
+}
+
+function switchTab(tab, scrollTarget) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === `tab-${tab}`));
+  updateDashNav(tab);
+
+  // Actualizar back-bar
+  const backBar = document.getElementById('section-back-bar');
+  const label   = document.getElementById('section-current-label');
+  if (backBar) backBar.style.display = tab === 'home' ? 'none' : 'inline-flex';
+  if (label)   label.textContent = getSectionName(tab);
+
+  // Scroll al top del editor al cambiar sección
+  const editor = document.getElementById('editor');
+  if (editor) editor.scrollTop = 0;
+
+  if (tab === 'ads') loadAnnouncements();
+  if (tab === 'antiraid') loadAntiRaid();
+  if (tab === 'tickets') window.TicketDashboard?.load(document.getElementById('tickets-dashboard-root')?.dataset.guildId);
+  if (tab !== 'ads' && adCountdownInterval) { clearInterval(adCountdownInterval); adCountdownInterval = null; }
+  rememberDashboardView({
+    guildId: currentGuildId,
+    tab: DASHBOARD_TABS.includes(tab) ? tab : 'home',
+    scrollTop: 0,
+    postuTypeId: postuActivo || null,
+    commandId: document.getElementById('command-selector')?.value || null
+  });
+  if (scrollTarget) {
+    setTimeout(() => {
+      const el = document.getElementById(scrollTarget);
+      el?.scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 80);
+  }
+}
+
+// ── CONFIG ──
+function moderationPreviewColor(value) {
+  if(typeof value === 'number' && Number.isFinite(value)) return `#${(value & 0xFFFFFF).toString(16).padStart(6,'0')}`;
+  const hex = String(value || '').trim().replace(/^#/,'');
+  return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex}` : '#D4AF37';
+}
+function moderationPreviewHttpsUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' ? url.href : '';
+  } catch { return ''; }
+}
+function formatDiscordPreviewMarkdown(text) {
+  const codeBlocks = [];
+  const inlineCode = [];
+  let html = escH(String(text || ''));
+  html = html.replace(/```(?:[a-z0-9_+#.-]+[ \t]*\n)?([\s\S]*?)```/gi, (_match, code) => {
+    const token = `\u0000BLOCK${codeBlocks.length}\u0000`;
+    codeBlocks.push(`<pre><code>${code}</code></pre>`);
+    return token;
+  });
+  html = html.replace(/`([^`\n]+)`/g, (_match, code) => {
+    const token = `\u0000INLINE${inlineCode.length}\u0000`;
+    inlineCode.push(`<code>${code}</code>`);
+    return token;
+  });
+  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<span class="discord-preview-link">$1</span>');
+  html = html.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/__([\s\S]+?)__/g, '<u>$1</u>');
+  html = html.replace(/~~([\s\S]+?)~~/g, '<s>$1</s>');
+  html = html.replace(/\|\|([\s\S]+?)\|\|/g, '<span class="discord-preview-spoiler">$1</span>');
+  html = html.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+  html = html.replace(/(^|[^_])_([^_\n]+)_(?!_)/g, '$1<em>$2</em>');
+  const lines = html.split('\n');
+  const formattedLines = [];
+  let quoteLines = [];
+  const flushQuote = () => {
+    if(quoteLines.length) formattedLines.push(`<blockquote>${quoteLines.join('<br>')}</blockquote>`);
+    quoteLines = [];
+  };
+  for(const line of lines) {
+    if(line.startsWith('&gt;')) quoteLines.push(line.replace(/^&gt;\s?/, ''));
+    else { flushQuote(); formattedLines.push(line); }
+  }
+  flushQuote();
+  html = formattedLines.join('<br>');
+  codeBlocks.forEach((value, index) => { html = html.split(`\u0000BLOCK${index}\u0000`).join(value); });
+  inlineCode.forEach((value, index) => { html = html.split(`\u0000INLINE${index}\u0000`).join(value); });
+  return html;
+}
+function updateModerationPreview() {
+  const description = document.getElementById('moderation-embed-description');
+  if(!description) return;
+  const preview = currentGuildData?.configData?.moderationPreview || {};
+  const colorInput = document.getElementById('embed-branding-color');
+  const actionColorInput = document.getElementById('command-embed-color');
+  const actionColorOverride = document.getElementById('command-color-override');
+  const footerInput = document.getElementById('embed-branding-footer');
+  const footerIconInput = document.getElementById('embed-branding-footer-icon');
+  const previewColor = actionColorOverride?.checked
+    ? (actionColorInput?.value || colorInput?.value || preview.color)
+    : (colorInput?.value || preview.color);
+  const previewFooter = footerInput ? footerInput.value.trim() : String(preview.footer || '').trim();
+  const previewFooterIcon = footerIconInput ? footerIconInput.value.trim() : String(preview.footerIcon || '').trim();
+  const now = new Date();
+  const variables = {
+    '{uptime}':'2h 15m', '{bot_ping}':'42ms',
+    '{bot_name}':preview.botName || 'LegadoMC Network',
+    '{ram_usage}':'154.50MB',
+    '{date}':now.toLocaleDateString('es-VE',{timeZone:'America/Caracas'}),
+    '{time}':now.toLocaleTimeString('es-VE',{timeZone:'America/Caracas'}),
+    '{server}':currentGuildData?.name || 'Servidor',
+    '{member_count}':String(currentGuildData?.memberCount ?? '0'),
+    '{guild_id}':currentGuildId || '000000000000000000',
+    '{moderator}':'@Moderador Ejemplo', '{mod_name}':'Moderador Ejemplo', '{mod_id}':'111111111111111111',
+    '{user}':'@Usuario Ejemplo', '{user_name}':'Usuario Ejemplo', '{user_id}':'222222222222222222',
+    '{user_tag}':'UsuarioEjemplo#0001',
+    '{reason}':'Romper las reglas del servidor', '{duration}':'1 hora', '{warn_count}':'2'
+  };
+  const textarea = document.getElementById('message-text');
+  const rawMessage = textarea?.value || '';
+  const isEmpty = !rawMessage.trim();
+  let message = isEmpty ? t()['preview-empty'] : rawMessage;
+  for(const [token, value] of Object.entries(variables)) message = message.split(token).join(String(value));
+  description.innerHTML = formatDiscordPreviewMarkdown(message);
+  description.classList.toggle('is-placeholder', isEmpty);
+
+  const embed = document.getElementById('moderation-embed-card');
+  if(embed) embed.style.borderLeftColor = moderationPreviewColor(previewColor);
+  const botName = document.getElementById('moderation-preview-bot-name');
+  if(botName) botName.textContent = preview.botName || 'LegadoMC Network';
+  const avatar = document.getElementById('moderation-preview-avatar');
+  if(avatar) avatar.src = moderationPreviewHttpsUrl(preview.botAvatar) || 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+  const footer = document.getElementById('moderation-embed-footer');
+  const footerText = document.getElementById('moderation-preview-footer-text');
+  const footerIcon = document.getElementById('moderation-preview-footer-icon');
+  const footerValue = previewFooter;
+  if(footer) footer.hidden = !footerValue;
+  if(footerText) footerText.textContent = footerValue;
+  if(footerIcon) {
+    const iconUrl = moderationPreviewHttpsUrl(previewFooterIcon);
+    footerIcon.hidden = !footerValue || !iconUrl;
+    if(iconUrl) footerIcon.src = iconUrl;
+    else footerIcon.removeAttribute('src');
+  }
+}
+function loadCommandConfig() {
+  const cmd = document.getElementById('command-selector')?.value; if(!cmd) return;
+  const cfg = fullConfig[cmd] || {};
+  const ta = document.getElementById('message-text');
+  const cs = document.getElementById('channel-selector');
+  const colorOverride = document.getElementById('command-color-override');
+  const colorPicker = document.getElementById('command-color-picker');
+  const colorInput = document.getElementById('command-embed-color');
+  const hasCustomColor = typeof cfg.color === 'string' && /^#[0-9a-f]{6}$/i.test(cfg.color);
+  if(ta) ta.value = cfg.mensaje || defaults[cmd] || '';
+  if(cs) cs.value = cfg.canal || '';
+  if(colorOverride) colorOverride.checked = hasCustomColor;
+  if(colorPicker) colorPicker.hidden = !hasCustomColor;
+  if(colorInput) {
+    colorInput.value = window.EmbedColorPalette.normalize(hasCustomColor ? cfg.color : document.getElementById('embed-branding-color')?.value);
+    colorInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  rememberDashboardView({ guildId: currentGuildId, commandId: cmd });
+  updateModerationPreview();
+}
+function insertVar(v) {
+  const a = document.getElementById('message-text'); if(!a) return;
+  const s=a.selectionStart,e=a.selectionEnd;
+  a.value=a.value.substring(0,s)+v+a.value.substring(e);
+  a.focus();a.setSelectionRange(s+v.length,s+v.length);
+  updateModerationPreview();
+}
+async function saveConfig() {
+  if(!currentGuildId) return;
+  const btn = document.getElementById('btn-save-config');
+  if(btn) { btn.disabled=true; btn.classList.add('loading'); }
+  const cmd=document.getElementById('command-selector')?.value;
+  const msg=document.getElementById('message-text')?.value;
+  const ch=document.getElementById('channel-selector')?.value;
+  const color = window.EmbedColorPalette.normalize(document.getElementById('embed-branding-color')?.value);
+  const footer = String(document.getElementById('embed-branding-footer')?.value || '').trim();
+  const footerIcon = String(document.getElementById('embed-branding-footer-icon')?.value || '').trim();
+  const actionColor = document.getElementById('command-color-override')?.checked
+    ? window.EmbedColorPalette.normalize(document.getElementById('command-embed-color')?.value)
+    : null;
+  const guildId = currentGuildId;
+  try{
+    if(footerIcon) {
+      let parsed;
+      try { parsed = new URL(footerIcon); } catch { throw new Error(lang === 'en' ? 'The footer icon URL is invalid.' : 'La URL del icono del pie no es válida.'); }
+      if(parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+        throw new Error(lang === 'en' ? 'The footer icon must use a valid HTTPS URL.' : 'El icono del pie debe usar una URL HTTPS válida.');
+      }
+    }
+    const r=await fetch(`/api/config/${guildId}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        comando:cmd,
+        mensaje:msg,
+        canal:ch,
+        actionColor,
+        embedBranding:{color,footer,footerIcon}
+      })
+    });
+    const result = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(result.error || t()['toast-err']);
+    const commandConfig = { ...(fullConfig[cmd] || {}), mensaje:msg, canal:ch };
+    if(actionColor) commandConfig.color = actionColor;
+    else delete commandConfig.color;
+    fullConfig[cmd] = commandConfig;
+    if(currentGuildId === guildId && currentGuildData) {
+      const configData = currentGuildData.configData || (currentGuildData.configData = {});
+      configData.msgConfig = configData.msgConfig || {};
+      configData.msgConfig[cmd] = { ...commandConfig };
+      configData.moderationPreview = {
+        ...(configData.moderationPreview || {}),
+        color,
+        footer,
+        footerIcon
+      };
+      const ticketsRoot = document.getElementById('tickets-dashboard-root');
+      if(ticketsRoot) ticketsRoot.dataset.defaultEmbedColor = color;
+    }
+    updateModerationPreview();
+    showToast(t()['toast-ok'],'success');
+  }catch(error){showToast(error.message || t()['toast-conn'],'error');}
+  finally{if(btn){btn.disabled=false;btn.classList.remove('loading');}}
+}
+async function saveSugConfig() {
+  if(!currentGuildId) return;
+  const btn = document.getElementById('btn-save-sug');
+  if(btn) { btn.disabled=true; btn.classList.add('loading'); }
+  const ch=document.getElementById('sug-channel-selector')?.value;
+  try{
+    const r=await fetch(`/api/config/${currentGuildId}/sugerencias`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({canalId:ch})});
+    if(r.ok) showToast(t()['toast-ok'],'success'); else showToast(t()['toast-err'],'error');
+  }catch{showToast(t()['toast-conn'],'error');}
+  finally{if(btn){btn.disabled=false;btn.classList.remove('loading');}}
+}
+
+// ── POSTULACIONES (sistema de tipos múltiples) ──
+let postuTipos = [];
+let postuActivo = null;
+
+async function loadPostuTipos() {
+  if (!currentGuildId) return;
+  try {
+    const r = await fetch(`/api/postu/${currentGuildId}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    postuTipos = d.tipos || [];
+    renderPostuSelector();
+  } catch (e) { console.error('Error cargando postulaciones:', e); }
+}
+
+function renderPostuSelector() {
+  const sel = document.getElementById('postu-tipo-selector');
+  if (!sel) return;
+  const prev = postuActivo;
+  sel.innerHTML = '<option value="">— Selecciona un tipo —</option>' +
+    postuTipos.map(t => `<option value="${escH(t.id)}">${escH(t.nombre)} (${escH(t.id)})</option>`).join('');
+  if (prev && postuTipos.find(t => t.id === prev)) sel.value = prev;
+  showPostuEditor();
+}
+
+function onPostuTipoChange() {
+  postuActivo = document.getElementById('postu-tipo-selector')?.value || null;
+  rememberDashboardView({ guildId: currentGuildId, postuTypeId: postuActivo });
+  showPostuEditor();
+}
+
+function showPostuEditor() {
+  const editor = document.getElementById('postu-editor');
+  const empty = document.getElementById('postu-empty');
+  if (!editor || !empty) return;
+
+  if (!postuTipos.length) {
+    editor.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  if (!postuActivo) postuActivo = postuTipos[0]?.id || null;
+  const sel = document.getElementById('postu-tipo-selector');
+  if (sel && postuActivo) sel.value = postuActivo;
+
+  const tipo = postuTipos.find(t => t.id === postuActivo);
+  if (!tipo) { editor.style.display = 'none'; empty.style.display = 'block'; return; }
+
+  const wasHidden = editor.style.display === 'none' || !editor.style.display;
+  editor.style.display = 'block';
+  if (wasHidden) { editor.style.animation='none'; void editor.offsetWidth; editor.style.animation='fadeInTab .3s var(--ease)'; }
+  empty.style.display = 'none';
+  document.getElementById('postu-edit-nombre').value         = tipo.nombre || '';
+  document.getElementById('postu-edit-canal-abierta').value  = tipo.canalAbierta || '';
+  document.getElementById('postu-edit-msg-abierta').value    = tipo.mensajeAbierta || '';
+  document.getElementById('postu-edit-canal-cerrada').value  = tipo.canalCerrada || '';
+  document.getElementById('postu-edit-msg-cerrada').value    = tipo.mensajeCerrada || '';
+}
+
+function syncPostuEditor() {
+  const tipo = postuTipos.find(t => t.id === postuActivo);
+  if (!tipo) return;
+  tipo.nombre         = document.getElementById('postu-edit-nombre').value;
+  tipo.canalAbierta   = document.getElementById('postu-edit-canal-abierta').value;
+  tipo.mensajeAbierta = document.getElementById('postu-edit-msg-abierta').value;
+  tipo.canalCerrada   = document.getElementById('postu-edit-canal-cerrada').value;
+  tipo.mensajeCerrada = document.getElementById('postu-edit-msg-cerrada').value;
+}
+
+function addPostuTipo() {
+  if (postuTipos.length >= 25) { showToast('❌ Máximo 25 tipos','error'); return; }
+  const nombre = prompt('Nombre del nuevo tipo (ej: "Beta Test", "Staff", "Configuración"):');
+  if (!nombre || !nombre.trim()) return;
+  const slug = nombre.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32) || `tipo-${Date.now()}`;
+  if (postuTipos.find(t => t.id === slug)) { showToast('❌ Ya existe un tipo con ese nombre','error'); return; }
+  postuTipos.push({
+    id: slug,
+    nombre: nombre.trim(),
+    canalAbierta: '',
+    mensajeAbierta: `✅ **Postulaciones de ${nombre.trim()} ABIERTAS**\n\n¡Ya puedes postularte!`,
+    canalCerrada: '',
+    mensajeCerrada: `🔒 **Postulaciones de ${nombre.trim()} CERRADAS**\n\nGracias a todos.`,
+  });
+  postuActivo = slug;
+  renderPostuSelector();
+  showToast(`✅ Tipo "${nombre.trim()}" creado. ¡No olvides guardar!`,'success');
+}
+
+function removePostuTipo() {
+  const tipo = postuTipos.find(t => t.id === postuActivo);
+  if (!tipo) return;
+  if (!confirm(`¿Eliminar el tipo "${tipo.nombre}"?`)) return;
+  syncPostuEditor();
+  const rollbackState = {
+    tipos: postuTipos.map(item => ({ ...item })),
+    activo: postuActivo
+  };
+  postuTipos = postuTipos.filter(t => t.id !== postuActivo);
+  postuActivo = postuTipos[0]?.id || null;
+  renderPostuSelector();
+  savePostuConfig(true, rollbackState);
+}
+
+async function savePostuConfig(silent = false, rollbackState = null) {
+  if (!currentGuildId) return;
+  syncPostuEditor();
+  const guildId = currentGuildId;
+  const tiposToSave = postuTipos.map(tipo => ({ ...tipo }));
+  const msgDiv = document.getElementById('postu-save-msg');
+  const saveBtn = silent ? null : document.getElementById('btn-save-postu');
+  if(saveBtn) { saveBtn.disabled=true; saveBtn.classList.add('loading'); }
+  const restoreSilentDelete = () => {
+    if (!silent || !rollbackState || currentGuildId !== guildId) return;
+    postuTipos = rollbackState.tipos.map(item => ({ ...item }));
+    postuActivo = rollbackState.activo;
+    renderPostuSelector();
+  };
+  try {
+    const r = await fetch(`/api/postu/${guildId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipos: tiposToSave })
+    });
+    const d = await r.json().catch(() => ({ success: false, error: `HTTP ${r.status}` }));
+    if (!r.ok || !d.success) {
+      restoreSilentDelete();
+      const errorMessage = d.error || `HTTP ${r.status}`;
+      if (silent) showToast(`❌ No se pudo eliminar: ${errorMessage}`, 'error');
+      else {
+        if (msgDiv) {
+          msgDiv.style.display = 'block';
+          msgDiv.style.color = 'var(--red)';
+          msgDiv.textContent = `❌ ${errorMessage}`;
+          setTimeout(() => { msgDiv.style.display = 'none'; }, 3500);
+        }
+        showToast('❌ Error al guardar','error');
+      }
+      return;
+    }
+    if (currentGuildId !== guildId) return;
+    postuTipos = Array.isArray(d.tipos) ? d.tipos : tiposToSave;
+    if (silent) { showToast('✅ Tipo eliminado','success'); return; }
+    if (msgDiv) {
+      msgDiv.style.display = 'block';
+      msgDiv.style.color = 'var(--green)';
+      msgDiv.textContent = '✅ Tipos de postulación guardados correctamente';
+      setTimeout(() => { msgDiv.style.display = 'none'; }, 3500);
+    }
+    showToast('✅ Tipos guardados','success');
+  } catch {
+    restoreSilentDelete();
+    if (msgDiv && !silent) { msgDiv.style.display = 'block'; msgDiv.style.color = 'var(--red)'; msgDiv.textContent = '❌ Error de red'; setTimeout(() => { msgDiv.style.display = 'none'; }, 3000); }
+    if(silent) showToast('❌ No se pudo eliminar; se restauró la selección anterior.','error');
+    else showToast('❌ Error de red','error');
+  } finally {
+    if(saveBtn) { saveBtn.disabled=false; saveBtn.classList.remove('loading'); }
+  }
+}
+
+// ── ANNOUNCEMENTS ──
+let adCache = [];
+// ── ANTI-RAID ──
+async function loadAntiRaid() {
+  if (!currentGuildId) return;
+  try {
+    const r = await fetch(`/api/config/${currentGuildId}/antiraid`, { credentials: 'include' });
+    if (!r.ok) return;
+    const { antiraid: cfg } = await r.json();
+
+    const toggle = document.getElementById('ar-enabled-toggle');
+    const masterCard = document.getElementById('ar-master-card');
+    const sub = document.getElementById('ar-master-sub');
+    const badge = document.getElementById('ar-lockdown-badge');
+
+    if (toggle) toggle.checked = !!cfg.enabled;
+    if (masterCard) masterCard.classList.toggle('ar-active', !!cfg.enabled);
+    if (sub) sub.textContent = cfg.enabled
+      ? (cfg.lockdownActive ? '⚠️ EN LOCKDOWN — Servidor bloqueado' : '✅ Sistema activo — Monitorizando entradas')
+      : '❌ Sistema desactivado — El servidor no está protegido';
+    if (badge) badge.style.display = cfg.lockdownActive ? 'flex' : 'none';
+
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+
+    setVal('ar-log-channel',    cfg.logChannel    ?? '');
+    setVal('ar-account-age',    cfg.accountAgeDays ?? 7);
+    setVal('ar-join-threshold', cfg.joinThreshold  ?? 10);
+    setVal('ar-join-window',    cfg.joinWindow     ?? 10);
+    setVal('ar-nuke-threshold', cfg.nukeThreshold  ?? 5);
+    setVal('ar-nuke-window',    cfg.nukeWindow     ?? 10);
+    setChk('ar-anti-nuke',      cfg.antiNuke       ?? true);
+    setChk('ar-anti-bots',      cfg.antiBots       ?? true);
+    setChk('ar-anti-kick',      cfg.antiMassKick   ?? true);
+    setChk('ar-auto-ban',       cfg.autoBanRaiders ?? true);
+    setChk('ar-lockdown-on-raid', cfg.lockdownOnRaid ?? true);
+  } catch {}
+}
+
+async function toggleAntiRaid(checked) {
+  if (!currentGuildId) return;
+  try {
+    const r = await fetch(`/api/config/${currentGuildId}/antiraid`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: checked })
+    });
+    if (!r.ok) throw new Error();
+    const masterCard = document.getElementById('ar-master-card');
+    const sub = document.getElementById('ar-master-sub');
+    if (masterCard) masterCard.classList.toggle('ar-active', checked);
+    if (sub) sub.textContent = checked
+      ? '✅ Sistema activo — Monitorizando entradas'
+      : '❌ Sistema desactivado — El servidor no está protegido';
+    showToast(checked ? '🛡️ Anti-Raid activado' : '⚠️ Anti-Raid desactivado', checked ? 'success' : 'warn');
+  } catch {
+    const toggle = document.getElementById('ar-enabled-toggle');
+    if (toggle) toggle.checked = !checked;
+    showToast('Error al cambiar estado del Anti-Raid', 'error');
+  }
+}
+
+async function saveAntiRaid() {
+  if (!currentGuildId) return;
+  const btn = document.getElementById('btn-save-antiraid');
+  if (btn) { btn.disabled = true; btn.classList.add('loading'); }
+  try {
+    const getVal = (id) => document.getElementById(id)?.value ?? '';
+    const getNum = (id) => parseInt(document.getElementById(id)?.value, 10) || 0;
+    const getChk = (id) => !!(document.getElementById(id)?.checked);
+
+    const body = {
+      logChannel:    getVal('ar-log-channel'),
+      accountAgeDays:getNum('ar-account-age'),
+      joinThreshold: getNum('ar-join-threshold'),
+      joinWindow:    getNum('ar-join-window'),
+      nukeThreshold: getNum('ar-nuke-threshold'),
+      nukeWindow:    getNum('ar-nuke-window'),
+      antiNuke:      getChk('ar-anti-nuke'),
+      antiBots:      getChk('ar-anti-bots'),
+      antiMassKick:  getChk('ar-anti-kick'),
+      autoBanRaiders:getChk('ar-auto-ban'),
+      lockdownOnRaid:getChk('ar-lockdown-on-raid'),
+    };
+
+    const r = await fetch(`/api/config/${currentGuildId}/antiraid`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error();
+    showToast('✅ Configuración Anti-Raid guardada', 'success');
+  } catch {
+    showToast('❌ Error al guardar la configuración', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('loading'); }
+  }
+}
+
+async function controlLockdown(action) {
+  if (!currentGuildId) return;
+  const btnId = action === 'trigger' ? 'btn-trigger-lockdown' : 'btn-lift-lockdown';
+  const btn = document.getElementById(btnId);
+  if (btn) { btn.disabled = true; btn.classList.add('loading'); }
+  try {
+    const r = await fetch(`/api/config/${currentGuildId}/antiraid/lockdown`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action })
+    });
+    if (!r.ok) throw new Error();
+    const { lockdownActive } = await r.json();
+    const badge = document.getElementById('ar-lockdown-badge');
+    const sub = document.getElementById('ar-master-sub');
+    if (badge) badge.style.display = lockdownActive ? 'flex' : 'none';
+    if (sub && document.getElementById('ar-enabled-toggle')?.checked) {
+      sub.textContent = lockdownActive
+        ? '⚠️ EN LOCKDOWN — Servidor bloqueado'
+        : '✅ Sistema activo — Monitorizando entradas';
+    }
+    showToast(action === 'trigger' ? '🔴 Lockdown activado' : '🟢 Lockdown levantado', action === 'trigger' ? 'warn' : 'success');
+  } catch {
+    showToast('❌ Error al controlar el lockdown', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('loading'); }
+  }
+}
+
+async function loadAnnouncements() {
+  if(!currentGuildId) return;
+  const container=document.getElementById('ad-list-container'); if(!container) return;
+  try{
+    const r=await fetch(`/api/announcements/${currentGuildId}`);
+    if(!r.ok) throw new Error();
+    adCache=await r.json();
+    renderAdList(); startCountdowns();
+  }catch{
+    if(container) container.innerHTML=`<div style="text-align:center;color:var(--text-dim);padding:20px">Error al cargar anuncios</div>`;
+  }
+}
+function renderAdList() {
+  const container=document.getElementById('ad-list-container'); if(!container) return;
+  const tr=t(); const ch=(currentGuildData.configData?.channels||[]);
+  if(!adCache.length){
+    container.innerHTML=`<div class="ad-empty"><div class="ad-empty-icon">📭</div><div style="font-weight:700;color:var(--text)">${tr['ad-empty-title']}</div><div style="margin-top:6px;font-size:13px">${tr['ad-empty-desc']}</div></div>`;
+    return;
+  }
+  container.innerHTML=`<div class="ad-list">${adCache.map(ad=>{
+    const chanName=ch.find(c=>c.id===ad.canalId)?.name||ad.canalId;
+    const stCls=ad.enviado?'sent':'pending';
+    const stIco=ad.enviado?'✅':'⏳';
+    const dateStr=new Date(ad.fechaEnvio).toLocaleString(lang==='es'?'es-VE':'en-US',{timeZone:'America/Caracas',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    return `<div class="ad-item ${stCls}" id="ad-item-${ad.id}">
+      <div class="ad-item-top">
+        <div class="ad-status ${stCls}">${stIco}</div>
+        <div class="ad-info">
+          <div class="ad-msg">${escH(ad.mensaje)}</div>
+          <div class="ad-meta">
+            <span>📺 #${escH(chanName)}</span>
+            <span>📅 ${dateStr}</span>
+            ${!ad.enviado?`<span class="ad-countdown" id="cd-${ad.id}">⏱️ ...</span>`:`<span class="ad-sent-tag">${tr['ad-sent-label']} ✓</span>`}
+            ${ad.repetir?`<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(212,175,55,0.15);color:var(--gold);padding:3px 10px;border-radius:8px;font-size:11px;font-weight:800;border:1px solid rgba(212,175,55,0.4)">🔁 Re-enviar cada ${escH(ad.tiempoStr||'?')}</span>`:''}
+          </div>
+        </div>
+      </div>
+      <div class="ad-actions">
+        ${!ad.enviado?`<button class="btn-ad btn-ad-edit" data-action="edit" data-id="${ad.id}">${tr['btn-edit']}</button>`:''}
+        ${!ad.enviado?`<button class="btn-ad btn-ad-send" data-action="send" data-id="${ad.id}">${tr['btn-send-now']}</button>`:''}
+        <button class="btn-ad btn-ad-del" data-action="delete" data-id="${ad.id}">${tr['btn-delete']}</button>
+      </div>
+      <div class="ad-edit-area" id="edit-${ad.id}">
+        <textarea id="edit-text-${ad.id}">${escH(ad.mensaje)}</textarea>
+        <button class="btn-save-edit" data-action="save-edit" data-id="${ad.id}">${tr['btn-save-edit']}</button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+function startCountdowns() {
+  if(adCountdownInterval) clearInterval(adCountdownInterval);
+  adCountdownInterval=setInterval(()=>{
+    adCache.forEach(ad=>{
+      if(ad.enviado) return;
+      const el=document.getElementById(`cd-${ad.id}`); if(!el) return;
+      const ms=ad.fechaEnvio-Date.now();
+      if(ms<=0){el.textContent='🟢 Enviando...';return;}
+      const d=Math.floor(ms/86400000),h=Math.floor((ms%86400000)/3600000),m=Math.floor((ms%3600000)/60000),s=Math.floor((ms%60000)/1000);
+      el.textContent=`⏱️ ${d?d+'d ':''}${h?h+'h ':''}${m?m+'m ':''}${s}s`;
+    });
+  },1000);
+}
+function toggleEdit(id){
+  const el=document.getElementById(`edit-${id}`); if(!el) return;
+  const open=el.style.display==='block'; el.style.display=open?'none':'block';
+  if(!open){const ad=adCache.find(a=>a.id===id);const ta=document.getElementById(`edit-text-${id}`);if(ta&&ad)ta.value=ad.mensaje;}
+}
+async function saveEdit(id){
+  const ta=document.getElementById(`edit-text-${id}`); if(!ta) return;
+  try{
+    const r=await fetch(`/api/announcements/${currentGuildId}/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:ta.value})});
+    if(r.ok){const ad=adCache.find(a=>a.id===id);if(ad)ad.mensaje=ta.value;renderAdList();startCountdowns();showToast(t()['toast-ok'],'success');}
+    else showToast(t()['toast-err'],'error');
+  }catch{showToast(t()['toast-conn'],'error');}
+}
+async function sendNow(id){
+  try{
+    const r=await fetch(`/api/announcements/${currentGuildId}/${id}/send`,{method:'POST'});
+    if(r.ok){const ad=adCache.find(a=>a.id===id);if(ad)ad.enviado=true;renderAdList();startCountdowns();showToast(t()['toast-ad-sent'],'success');}
+    else showToast(t()['toast-err'],'error');
+  }catch{showToast(t()['toast-conn'],'error');}
+}
+async function deleteAd(id){
+  if(!confirm(t()['confirm-delete'])) return;
+  try{
+    const r=await fetch(`/api/announcements/${currentGuildId}/${id}`,{method:'DELETE'});
+    if(r.ok){adCache=adCache.filter(a=>a.id!==id);renderAdList();startCountdowns();showToast(t()['toast-ad-del'],'success');}
+    else showToast(t()['toast-err'],'error');
+  }catch{showToast(t()['toast-conn'],'error');}
+}
+async function createAnnouncement(){
+  const msg=document.getElementById('ad-msg')?.value?.trim();
+  const ch=document.getElementById('ad-channel')?.value;
+  const time=document.getElementById('ad-time')?.value?.trim();
+  const repetir = document.getElementById('ad-repetir')?.checked || false;
+  if(!msg) return showToast('❌ Escribe un mensaje','error');
+  if(!ch)  return showToast('❌ Selecciona un canal','error');
+  if(!time)return showToast('❌ Indica el tiempo','error');
+  try{
+    const r=await fetch(`/api/announcements/${currentGuildId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:msg,canalId:ch,tiempo:time,repetir})});
+    const data=await r.json();
+    if(r.ok){
+      document.getElementById('ad-msg').value='';
+      document.getElementById('ad-time').value='';
+      const cb=document.getElementById('ad-repetir'); if(cb) cb.checked=false;
+      showToast(t()['toast-ad-ok'],'success');
+      await loadAnnouncements();
+    } else showToast(`❌ ${data.error||'Error'}`,'error');
+  }catch{showToast(t()['toast-conn'],'error');}
+}
+
+
+function showToast(text,type=''){
+  const el=document.getElementById('toast');
+  if(!el) return;
+  el.textContent=text; el.className='toast'+(type?` ${type}`:'');
+  el.style.display='block'; el.style.animation='none';
+  void el.offsetWidth;
+  el.style.animation='toastIn .35s var(--ease) forwards';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{
+    el.style.animation='toastOut .3s ease forwards';
+    setTimeout(()=>{el.style.display='none';},280);
+  },4000);
+}
+
+init();
+
+// ── KeepAlive: ping /health cada 14 min para evitar sleep ──
+setInterval(() => fetch('/health').catch(() => {}), 14 * 60 * 1000);
+</script>
+<script src="/static/tickets-dashboard.js?v=3"></script>
+</body>
+</html>

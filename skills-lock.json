@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "skills": {
+    "audit-website": {
+      "source": "squirrelscan/skills",
+      "ref": "91e0dfb0407e2d2a819b106d4b375677dc218108",
+      "commit": "91e0dfb0407e2d2a819b106d4b375677dc218108",
+      "sourceType": "github",
+      "skillPath": "audit-website/SKILL.md",
+      "computedHash": "902a1901edaacde91b7ee6b8cad25726123dc329164e70d523182003471538d5"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "ref": "0dd0490b1b795ae707a5596a54958db587a2465b",
+      "commit": "0dd0490b1b795ae707a5596a54958db587a2465b",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "bad9884f0a4a7e827bf677c4b63e04053b2290c6671954fcb5a6cae692c5a13f"
+    }
+  }
+}

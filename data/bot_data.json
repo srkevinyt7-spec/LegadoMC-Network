@@ -1,0 +1,76 @@
+{
+  "servidores": {
+    "1459333418977591539": {
+      "config": {
+        "canalId": "1459377592179101818"
+      },
+      "sugerencias": [],
+      "msgConfig": {
+        "banear": {
+          "mensaje": "🛠️ Usuario **baneado permanentemente**\n\n> 👤 {user} • `{user_name}`\n> \n> 🗓️ Última sanción `{date}`\n> 📑 `{warn_count}` sanción\n\n**RAZÓN** DE LA SANCIÓN\n> {reason}",
+          "canal": "1535357872546775101"
+        },
+        "desbanear": {
+          "mensaje": "🔓 Usuario **desbaneado**\n\n> 👤 {user} • `{user_name}`\n> \n> 🗓️ Fecha `{date}`\n> 📑 Estado `Sanción removida`\n\n**RAZÓN** DEL DESBANEO\n> {reason}",
+          "canal": "1535357872546775101"
+        },
+        "tempban": {
+          "mensaje": "⏳ Usuario **baneado temporalmente**\n\n> 👤 {user} • `{user_name}`\n> \n> 🗓️ Expira en `{duration}`\n> 📑 `{warn_count}` sanciones\n> \n> **RAZÓN** DE LA SANCIÓN\n> {reason}",
+          "canal": "1535357872546775101"
+        },
+        "silenciar": {
+          "mensaje": "🔇 Usuario **silenciado temporalmente**\n\n> 👤 {user} • `{user_name}`\n> \n> 🗓️ Expira en `{duration}`\n> 📑 `{warn_count}` sanciones\n> \n> **RAZÓN** DE LA SANCIÓN\n> {reason}",
+          "canal": "1535357872546775101"
+        },
+        "desilenciar": {
+          "mensaje": "🔊 Usuario **desilenciado**\n\n> 👤 {user} • `{user_name}`\n> \n> 🗓️ Fecha `{date}`\n> 📑 Estado `Silencio retirado`\n> \n> **RAZÓN** DEL DESMUTEO\n> {reason}",
+          "canal": "1535357872546775101"
+        },
+        "advertir": {
+          "mensaje": "⚠️ Usuario **advertido**\n\n> 👤 {user} • `{user_name}`\n> \n> 🗓️ Última sanción `{date}`\n> 📑 `{warn_count}` sanciones\n> \n> **RAZÓN** DE LA SANCIÓN\n> {reason}",
+          "canal": "1535357872546775101"
+        },
+        "quitar_advertencia": {
+          "mensaje": "✅ Advertencia **retirada**\n\n> 👤 {user} • `{user_name}`\n> \n> 🗓️ Fecha `{date}`\n> 📑 Sanciones restantes: `{warn_count}`\n> \n> **RAZÓN** DE LA RETIRADA\n> {reason}",
+          "canal": "1535357872546775101"
+        }
+      },
+      "advertencias": {},
+      "whitelist": [],
+      "anuncios": [],
+      "tempbans": [],
+      "ia": {
+        "canalesActivos": [],
+        "canalesDesactivados": [],
+        "usuariosSilenciados": []
+      },
+      "postu": {
+        "tipos": [],
+        "ultimos": {}
+      },
+      "antiraid": {
+        "enabled": false,
+        "logChannel": "",
+        "joinThreshold": 10,
+        "joinWindow": 10,
+        "accountAgeDays": 7,
+        "antiNuke": true,
+        "nukeThreshold": 5,
+        "nukeWindow": 10,
+        "antiBots": true,
+        "antiMassKick": true,
+        "autoBanRaiders": true,
+        "lockdownOnRaid": true,
+        "lockdownActive": false,
+        "lockdownBackup": null
+      },
+      "perfil": {
+        "embedColor": "#ED4245",
+        "embedFooter": "",
+        "embedFooterIcon": ""
+      },
+      "ultimo_anuncio_id": "1576317833535692863"
+    }
+  },
+  "anuncios": []
+}
